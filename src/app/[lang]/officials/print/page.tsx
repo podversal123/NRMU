@@ -14,7 +14,7 @@ export const metadata = { robots: { index: false } };
 
 function People({ people, lang }: { people: OfficePerson[]; lang: Lang }) {
   return (
-    <table className="w-full table-fixed border-collapse text-sm">
+    <table className="w-full table-fixed border-collapse text-sm [overflow-wrap:anywhere]">
       <tbody>
         {people.map((p) => (
           <tr key={p.id} className="break-inside-avoid border-b border-line align-top">

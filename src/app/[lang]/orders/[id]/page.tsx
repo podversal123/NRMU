@@ -56,7 +56,7 @@ async function OrderPageContent({ params }: Props) {
   return (
     <>
       <PageHero lang={lang} title={title} crumbs={[{ href: `/${lang}`, label: ui.home }, { href: `/${lang}/orders`, label: ordersTitle }, { label: formatDate(post.publishedAt, lang) }]} />
-      <article className="mx-auto grid max-w-wrap gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <article className="mx-auto grid max-w-wrap grid-cols-1 gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-6">
           <div className="rounded-none border border-line bg-white p-6 sm:p-10">
             <SafeHtml html={post.contentHtml} />
@@ -66,7 +66,7 @@ async function OrderPageContent({ params }: Props) {
             <OrderFeedActions lang={lang} id={post.id} />
           </Suspense>
         </div>
-        <aside className="space-y-5">
+        <aside className="min-w-0 space-y-5">
           {/* the order's details as label and value rows between hairlines, then the tools, then the way back */}
           <div>
             <dl className="border-t border-line">
