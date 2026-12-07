@@ -5,6 +5,7 @@ import PageFallback from "@/components/PageFallback";
 import PageHero from "@/components/PageHero";
 import { getPublicMeeting, getPublicMeetingTypes } from "@/lib/content";
 import { isLang } from "@/lib/i18n";
+import { viewUrl } from "@/lib/download";
 import { navTitle } from "@/lib/nav";
 import { getSettings, getUi, pick, setting } from "@/lib/queries";
 import { whenIst } from "@/lib/when";
@@ -65,8 +66,8 @@ async function Content({ params }: Props) {
 
         {(m.noticeUrl || m.minutesUrl) && (
           <p className="mt-6 flex flex-wrap gap-x-8">
-            {m.noticeUrl && <a href={m.noticeUrl} target="_blank" rel="noopener noreferrer" className={link}>{t("meetings.notice")}</a>}
-            {m.minutesUrl && <a href={m.minutesUrl} target="_blank" rel="noopener noreferrer" className={link}>{t("meetings.minutes_file")}</a>}
+            {m.noticeUrl && <a href={viewUrl(m.noticeUrl)} target="_blank" rel="noopener noreferrer" className={link}>{t("meetings.notice")}</a>}
+            {m.minutesUrl && <a href={viewUrl(m.minutesUrl)} target="_blank" rel="noopener noreferrer" className={link}>{t("meetings.minutes_file")}</a>}
           </p>
         )}
 

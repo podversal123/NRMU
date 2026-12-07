@@ -4,7 +4,7 @@ import PageHero from "@/components/PageHero";
 import { getPublicMeetingTypes } from "@/lib/content";
 import { isLang } from "@/lib/i18n";
 import { fanItems } from "@/lib/meeting-fan";
-import { navTitle } from "@/lib/nav";
+import { navTitle, ownSectionKinds } from "@/lib/nav";
 import { getSettings, getUi, setting } from "@/lib/queries";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
@@ -16,10 +16,10 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function MeetingsPage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
-  const [ui, s, title, types] = await Promise.all([getUi(lang), getSettings(), navTitle(lang, "/meetings"), getPublicMeetingTypes()]);
+  const [ui, s, title, types, own] = await Promise.all([getUi(lang), getSettings(), navTitle(lang, "/meetings"), getPublicMeetingTypes(), ownSectionKinds()]);
   const t = (k: string) => setting(s, k, lang);
   // a kind with a parent (Opening Speech inside PNM) shows on its parent's page, not here
-  const items = fanItems(lang, types.filter((k) => !k.parentId), types, t("meetings.unit"));
+  const items = fanItems(lang, types.filter((k) => !k.parentId && !own.has(k.id)), types, t("meetings.unit"));
   return (
     <>
       <PageHero lang={lang} title={title} sub={t("meetings.sub")} crumbs={[{ href: `/${lang}`, label: ui.home }, { label: title }]} />

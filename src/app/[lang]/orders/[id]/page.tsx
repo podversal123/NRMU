@@ -6,11 +6,12 @@ import type { Metadata } from "next";
 import Icon from "@/components/Icon";
 import OrderFeedActions from "@/components/feed/OrderFeedActions";
 import PageHero from "@/components/PageHero";
+import PrintFile from "@/components/PrintFile";
 import PageTools from "@/components/PageTools";
 import SafeHtml from "@/components/SafeHtml";
 import { isLang, prerenderLocales } from "@/lib/i18n";
 import { getPost, getRecentPostIds } from "@/lib/content";
-import { downloadUrl, typeLabel } from "@/lib/download";
+import { downloadUrl, typeLabel, viewUrl } from "@/lib/download";
 import { formatDate, pick, getUi } from "@/lib/queries";
 import { navTitle } from "@/lib/nav";
 
@@ -101,10 +102,10 @@ async function OrderPageContent({ params }: Props) {
                   return (
                     <li key={f.url} className="relative">
                       <a
-                        href={url}
+                        href={viewUrl(url)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group flex items-start gap-3 rounded-lg border border-line bg-white p-3 pe-14 transition-colors hover:border-brand/40 hover:bg-[#fbf8f4]"
+                        className="group flex items-start gap-3 rounded-lg border border-line bg-white p-3 pe-24 transition-colors hover:border-brand/40 hover:bg-[#fbf8f4]"
                       >
                         <span aria-hidden className="mt-0.5 shrink-0 rounded-md bg-brand px-1.5 py-1 text-[0.65rem] font-bold leading-none tracking-wide text-white">
                           {typeLabel(url, ui.pdf)}
@@ -114,6 +115,7 @@ async function OrderPageContent({ params }: Props) {
                           <span className="mt-0.5 block text-sm text-muted">{ui.download}</span>
                         </span>
                       </a>
+                      {/\.(pdf|jpe?g|png)(\?|$)/i.test(url) && <PrintFile url={viewUrl(url)} label={`${ui.print}: ${name}`} />}
                       <a
                         href={downloadUrl(url)}
                         download

@@ -15,7 +15,7 @@ export async function answerInvitation(form: FormData) {
   const token = String(form.get("token") ?? "");
   const answer = ANSWERS.find((a) => a === String(form.get("answer") ?? ""));
   if (!isLang(lang) || !TOKEN.test(token)) redirect("/");
-  if (!answer || (await limited("rsvp", { perAddress: 100, perSecret: { id: token, max: 30 }, windowSeconds: 600 }))) redirect(`/${lang}/meet/${token}`);
+  if (!answer || (await limited("rsvp", { perAddress: 600, perSecret: { id: token, max: 30 }, windowSeconds: 600 }))) redirect(`/${lang}/meet/${token}`);
 
   const db = getDb();
   const [mine] = await db.select({ meetingId: schema.meetingInvitees.meetingId }).from(schema.meetingInvitees).where(eq(schema.meetingInvitees.joinToken, token)).limit(1);

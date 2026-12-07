@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { downloadUrl } from "@/lib/download";
+import { downloadUrl, viewUrl } from "@/lib/download";
 import type { FeedMedia as Media } from "@/lib/feed";
 
 export type FileCardText = { download: string; newTab: string; close: string };
@@ -26,7 +26,7 @@ const DownloadIcon = ({ className }: { className: string }) => (
 export function PdfFrame({ file }: { file: Preview }) {
   return (
     <div className="relative min-h-0 flex-1 overflow-hidden overscroll-contain bg-paper">
-      <iframe key={file.url} src={`${file.url}#view=FitH&navpanes=0`} title={file.name} className="absolute inset-x-0 top-0 h-[calc(100%+1.25rem)] w-full" />
+      <iframe key={file.url} src={`${viewUrl(file.url)}#view=FitH&navpanes=0`} title={file.name} className="absolute inset-x-0 top-0 h-[calc(100%+1.25rem)] w-full" />
     </div>
   );
 }
@@ -37,7 +37,7 @@ export function PreviewHead({ file, text, onClose }: { file: Preview; text: File
     <div className="flex items-center gap-3 border-b border-line px-4 py-3 sm:px-5">
       <p className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold leading-snug sm:text-base">{file.name}</p>
       <a
-        href={file.url}
+        href={viewUrl(file.url)}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={text.newTab}

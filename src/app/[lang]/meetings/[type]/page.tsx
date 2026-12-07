@@ -7,7 +7,7 @@ import PageHero from "@/components/PageHero";
 import { getPublicMeetings, getPublicMeetingTypes } from "@/lib/content";
 import { isLang } from "@/lib/i18n";
 import { fanItems } from "@/lib/meeting-fan";
-import { navTitle } from "@/lib/nav";
+import { navTitle, ownSectionKinds } from "@/lib/nav";
 import { getSettings, getUi, pick, setting } from "@/lib/queries";
 import { whenIst } from "@/lib/when";
 
@@ -34,7 +34,7 @@ async function Content({ params }: Props) {
   const kinds = await getPublicMeetingTypes();
   const kind = kinds.find((x) => x.id === Number(type));
   if (!kind) notFound();
-  const [ui, s, parent, rows] = await Promise.all([getUi(lang), getSettings(), navTitle(lang, "/meetings"), getPublicMeetings(kind.id)]);
+  const [ui, s, parent, rows, own] = await Promise.all([getUi(lang), getSettings(), navTitle(lang, "/meetings"), getPublicMeetings(kind.id), ownSectionKinds()]);
   const t = (k: string) => setting(s, k, lang);
   const title = pick(lang, kind.nameEn, kind.nameHi, kind.i18n?.name);
   // kinds inside this one (Opening Speech, Regular Agenda Meeting, Informal Meeting inside PNM), and the kind this one sits inside
@@ -43,7 +43,7 @@ async function Content({ params }: Props) {
   const upCrumb = up ? [{ href: `/${lang}/meetings/${up.id}`, label: pick(lang, up.nameEn, up.nameHi, up.i18n?.name) }] : [];
   return (
     <>
-      <PageHero lang={lang} title={title} sub={t("meetings.sub")} crumbs={[{ href: `/${lang}`, label: ui.home }, { href: `/${lang}/meetings`, label: parent }, ...upCrumb, { label: title }]} />
+      <PageHero lang={lang} title={title} sub={t("meetings.sub")} crumbs={[{ href: `/${lang}`, label: ui.home }, ...(own.has(up?.id ?? kind.id) ? [] : [{ href: `/${lang}/meetings`, label: parent }]), ...upCrumb, { label: title }]} />
       <div className="mx-auto max-w-wrap px-5 pb-6 pt-2 sm:px-8">
         {subs.length > 0 && (
           <div className="mb-10">

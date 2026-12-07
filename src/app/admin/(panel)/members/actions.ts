@@ -66,7 +66,6 @@ export async function saveMember(form: FormData) {
     .set({
       name,
       email: email || null,
-      employeeId: str(form, "employeeId", 40) || null,
       divisionId,
       branchId,
       departmentId: num(form, "departmentId"),

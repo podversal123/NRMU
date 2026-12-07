@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
 import { getDb, schema } from "@/db";
@@ -110,9 +110,11 @@ export async function saveMeeting(form: FormData) {
     id = row.id;
     await planReminders(id);
   }
+  // a new meeting can have its invitees ticked on the same form
+  const added = idRaw ? 0 : await inviteOfficeBearers(id, form);
   const meetOk = await syncMeet(id);
   updateTag("meetings");
-  redirect(`/admin/meetings/${id}?saved=1${meetOk ? "" : "&meet=failed"}`);
+  redirect(`/admin/meetings/${id}?saved=1${added ? `&added=${added}` : ""}${meetOk ? "" : "&meet=failed"}`);
 }
 
 export async function deleteMeeting(form: FormData) {
@@ -192,32 +194,45 @@ export async function addInvitees(form: FormData) {
   redirect(`/admin/meetings/${meetingId}?added=${rows.length}#people`);
 }
 
-/** Invites the active office bearers of one division, or the central office bearers. */
-export async function addOfficeBearers(form: FormData) {
-  await guard();
-  const meetingId = Number(form.get("meetingId"));
-  if (!meetingId) redirect("/admin/meetings");
-  const group = str(form, "group", 12);
+/** Adds the ticked office bearers to a meeting, leaving out anyone who is already in the list. Returns how many were added. */
+async function inviteOfficeBearers(meetingId: number, form: FormData) {
+  const ids = [...new Set(form.getAll("ob").map(Number).filter((n) => Number.isInteger(n) && n > 0))].slice(0, 2000);
+  if (!ids.length) return 0;
   const db = getDb();
-  // a division's own committee and its branch secretaries; the rest of every branch committee would be hundreds of people
-  const where =
-    group === "central"
-      ? and(eq(schema.officeBearers.active, true), eq(schema.officeBearers.scope, "central"))
-      : and(eq(schema.officeBearers.active, true), eq(schema.officeBearers.divisionId, Number(group) || -1), notInArray(schema.officeBearers.scope, ["branch_president", "branch_body"]));
   const people = await db
     .select({ id: schema.officeBearers.id, name: schema.officeBearers.nameEn, phone: schema.officeBearers.phone, designation: schema.designations.nameEn })
     .from(schema.officeBearers)
     .leftJoin(schema.designations, eq(schema.designations.id, schema.officeBearers.designationId))
-    .where(where);
-  const have = new Set((await db.select({ id: schema.meetingInvitees.officeBearerId }).from(schema.meetingInvitees).where(eq(schema.meetingInvitees.meetingId, meetingId))).map((r) => r.id));
-  const fresh = people.filter((p) => !have.has(p.id));
-  if (fresh.length) {
-    await db.insert(schema.meetingInvitees).values(fresh.map((p) => ({ meetingId, officeBearerId: p.id, name: p.name, designation: p.designation, mobile: p.phone ? cleanMobile(p.phone) || null : null })));
+    .where(and(eq(schema.officeBearers.active, true), inArray(schema.officeBearers.id, ids)));
+  const have = await db.select({ id: schema.meetingInvitees.officeBearerId, name: schema.meetingInvitees.name, mobile: schema.meetingInvitees.mobile }).from(schema.meetingInvitees).where(eq(schema.meetingInvitees.meetingId, meetingId));
+  const seenId = new Set(have.map((h) => h.id));
+  // one person can hold two posts: the same name with the same mobile is invited once
+  const person = (name: string, mobile: string | null) => (mobile ? `${name.trim().toLowerCase()}|${mobile}` : null);
+  const seen = new Set(have.map((h) => person(h.name, h.mobile)));
+  const rows: (typeof schema.meetingInvitees.$inferInsert)[] = [];
+  for (const p of people) {
+    const mobile = p.phone ? cleanMobile(p.phone) || null : null;
+    const key = person(p.name, mobile);
+    if (seenId.has(p.id) || (key && seen.has(key))) continue;
+    if (key) seen.add(key);
+    rows.push({ meetingId, officeBearerId: p.id, name: p.name, designation: p.designation, mobile });
   }
-  redirect(`/admin/meetings/${meetingId}?added=${fresh.length}#people`);
+  if (rows.length) await db.insert(schema.meetingInvitees).values(rows);
+  return rows.length;
 }
 
-/** Saves the reply and attendance of everyone in the list at once. */
+export async function addOfficeBearers(form: FormData) {
+  await guard();
+  const meetingId = Number(form.get("meetingId"));
+  if (!meetingId) redirect("/admin/meetings");
+  const added = await inviteOfficeBearers(meetingId, form);
+  redirect(`/admin/meetings/${meetingId}?added=${added}#people`);
+}
+
+/**
+ * Saves the replies and attendance changed on the screen. A row the admin did not touch is left alone, so a page opened
+ * before people joined cannot wipe out their "joined" mark.
+ */
 export async function saveAttendance(form: FormData) {
   await guard();
   const meetingId = Number(form.get("meetingId"));
@@ -227,6 +242,7 @@ export async function saveAttendance(form: FormData) {
   for (const id of ids) {
     const rsvp = one(str(form, `rsvp_${id}`, 10), RSVPS, "pending");
     const attended = form.get(`attended_${id}`) === "on";
+    if (`${rsvp}|${attended}` === str(form, `was_${id}`, 20)) continue;
     await db
       .update(schema.meetingInvitees)
       .set({ rsvp, attended, joinedAt: attended ? sql`coalesce(${schema.meetingInvitees.joinedAt}, now())` : null })

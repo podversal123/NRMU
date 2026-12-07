@@ -18,7 +18,8 @@ export type UploadKind = "image" | "document" | "media" | "any";
 
 const TYPES: Record<UploadKind, Record<string, string>> = {
   image: IMAGES,
-  document: DOCS,
+  // a notice or minutes is often a scanned page, so JPG and PNG count as documents too
+  document: { ...DOCS, "image/jpeg": "JPG", "image/png": "PNG" },
   media: { ...IMAGES, ...VIDEOS },
   any: { ...DOCS, ...SHEETS, ...IMAGES, ...VIDEOS },
 };

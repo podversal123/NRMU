@@ -136,7 +136,7 @@ export default async function MembersAdmin({ searchParams }: { searchParams: Pro
                   </td>
                   <td className={td}>
                     <Link href={`/admin/members/${r.id}`} className="font-semibold hover:text-brand">{r.name}</Link>
-                    <p className="text-sm text-muted">{r.mobile}{r.employee_id ? ` · ID ${r.employee_id}` : ""}{r.membership_no ? ` · ${r.membership_no}` : ""}</p>
+                    <p className="text-sm text-muted">{r.mobile}{r.membership_no ? ` · ${r.membership_no}` : ""}</p>
                   </td>
                   <td className={td}>{r.division ?? "-"}<p className="text-sm text-muted">{r.branch ?? ""}</p></td>
                   <td className={td}>{r.department ?? "-"}</td>

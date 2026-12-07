@@ -36,10 +36,19 @@ export default function CommitteeSection({
   return (
     <section id="committee" className="scroll-mt-28">
       <WingHeading title={title} count={people.length || undefined} />
+      {groups.length > 1 && (
+        <nav aria-label={title} className="mb-8 flex flex-wrap gap-2">
+          {groups.map((g) => (
+            <a key={g.key} href={`#committee-${g.key}`} className="inline-flex min-h-11 items-center rounded-full border-2 border-line bg-white px-4 font-medium hover:border-brand hover:text-brand">
+              {g.label}
+            </a>
+          ))}
+        </nav>
+      )}
       {groups.length ? (
         <div className="space-y-10">
           {groups.map((g) => (
-            <div key={g.key}>
+            <div key={g.key} id={`committee-${g.key}`} className="scroll-mt-28">
               {groups.length > 1 && <h3 className="mb-4 text-lg font-semibold text-muted">{g.label}</h3>}
               {g.rows.some((p) => !p.branchName) && (
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">

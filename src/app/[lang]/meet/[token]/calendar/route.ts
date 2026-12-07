@@ -32,7 +32,7 @@ const utc = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/,
 export async function GET(request: Request, { params }: { params: Promise<{ lang: string; token: string }> }) {
   const { lang, token } = await params;
   if (!isLang(lang) || !TOKEN.test(token)) return new NextResponse("Not found", { status: 404 });
-  if (await limited("calendar", { perAddress: 60, perSecret: { id: token, max: 20 }, windowSeconds: 600 })) return new NextResponse("Too many requests", { status: 429 });
+  if (await limited("calendar", { perAddress: 600, perSecret: { id: token, max: 20 }, windowSeconds: 600 })) return new NextResponse("Too many requests", { status: 429 });
 
   const [row] = await getDb()
     .select({ invitee: schema.meetingInvitees, m: schema.meetings })

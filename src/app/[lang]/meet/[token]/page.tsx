@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -110,9 +109,9 @@ async function Invitation({ params, searchParams }: { params: Promise<{ lang: st
         )}
 
         {canJoin ? (
-          <Link href={`/${lang}/meet/${token}/call`} prefetch={false} className="btn-primary flex min-h-14 items-center justify-center text-lg sm:inline-flex sm:px-10">
+          <a href={`/${lang}/meet/${token}/call`} className="btn-primary flex min-h-14 items-center justify-center text-lg sm:inline-flex sm:px-10">
             {ui.mJoin}
-          </Link>
+          </a>
         ) : (
           online && (
             <div className="space-y-1">

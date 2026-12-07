@@ -50,8 +50,8 @@ async function Call({ params }: { params: Promise<{ lang: string; token: string 
   if (Date.now() < m.startsAt.getTime() - 15 * 60 * 1000) redirect(back);
 
   const ui = await getUi(lang);
-  // A person opens the call a handful of times at most; a leaked link used by a crowd or a script is slowed down here.
-  if (await limited("call", { perAddress: 80, perSecret: { id: token, max: 12 }, windowSeconds: 600 })) {
+  // A whole hall may share one internet address, so that limit is far above one meeting. One person opens the call a handful of times at most; a leaked link used by a crowd or a script is slowed down here.
+  if (await limited("call", { perAddress: 600, perSecret: { id: token, max: 12 }, windowSeconds: 600 })) {
     return (
       <div className="mx-auto max-w-3xl px-5 py-16 text-center sm:px-8">
         <p role="alert" className="text-lg font-medium">{ui.mCallError}</p>

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import PageHero from "@/components/PageHero";
 import { intlLocale, isLang, type Lang } from "@/lib/i18n";
+import { viewUrl } from "@/lib/download";
 import { getEvents, type EventRow } from "@/lib/content";
 import { getSettings, getUi, pick, setting } from "@/lib/queries";
 import { navTitle } from "@/lib/nav";
@@ -28,8 +29,8 @@ export default async function EventsPage({ params }: { params: Promise<{ lang: s
       {(e.descriptionEn || e.descriptionHi) && <p className="mt-3 max-w-2xl whitespace-pre-line">{pick(lang, e.descriptionEn, e.descriptionHi, e.i18n?.description)}</p>}
       {(e.agendaUrl || e.minutesUrl) && (
         <p className="mt-4 flex flex-wrap gap-5">
-          {e.agendaUrl && <a href={e.agendaUrl} target="_blank" rel="noopener noreferrer" className="inline-block py-2.5 font-medium underline decoration-signal decoration-2 underline-offset-4 hover:text-brand">{ui.agenda}</a>}
-          {e.minutesUrl && <a href={e.minutesUrl} target="_blank" rel="noopener noreferrer" className="inline-block py-2.5 font-medium underline decoration-signal decoration-2 underline-offset-4 hover:text-brand">{ui.minutes}</a>}
+          {e.agendaUrl && <a href={viewUrl(e.agendaUrl)} target="_blank" rel="noopener noreferrer" className="inline-block py-2.5 font-medium underline decoration-signal decoration-2 underline-offset-4 hover:text-brand">{ui.agenda}</a>}
+          {e.minutesUrl && <a href={viewUrl(e.minutesUrl)} target="_blank" rel="noopener noreferrer" className="inline-block py-2.5 font-medium underline decoration-signal decoration-2 underline-offset-4 hover:text-brand">{ui.minutes}</a>}
         </p>
       )}
     </article>

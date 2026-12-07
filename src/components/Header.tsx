@@ -79,7 +79,7 @@ export default function Header({
   const [flyout, setFlyout] = useState<string[]>([]);
   const [room, setRoom] = useState<Record<string, { left: boolean; height: number }>>({});
   const [size, setSize] = useState(1);
-  // Page breakpoints are fixed in screen pixels, but text can be made larger. The full menu needs the room of a 1024px
+  // Page breakpoints are fixed in screen pixels, but text can be made larger. The full menu (ten sections) needs the room of a 1180px
   // screen at normal text, so with larger text it switches to the compact menu on wider screens too.
   const [compact, setCompact] = useState(false);
   const [contrast, setContrast] = useState(false);
@@ -134,7 +134,7 @@ export default function Header({
       // text size chosen by the visitor times the size the screen itself asks for (see globals.css)
       const screenScale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--screen-scale")) || 1;
       const scale = (SIZES[size] / 100) * screenScale;
-      setCompact(window.innerWidth / scale < 1024);
+      setCompact(window.innerWidth / scale < 1180);
     };
     check();
     window.addEventListener("resize", check);
@@ -374,12 +374,12 @@ export default function Header({
         className={`print-chrome sticky top-11 z-40 border-b border-signal/60 bg-brand-deep lg:top-9 text-light transition-transform duration-300 ${menuAway ? "-translate-y-full" : "translate-y-0"}`}
       >
         <div className="mx-auto flex max-w-wrap items-center justify-between px-5 sm:px-8">
-          <ul ref={navRef} className={`hidden items-stretch ${compact ? "" : "lg:flex"}`}>
+          <ul ref={navRef} className={`hidden flex-wrap items-stretch ${compact ? "" : "lg:flex"}`}>
             {menu.map((m, mi) => {
               const kids = m.children.length > 0;
               const isOpen = openSub?.id === m.id;
               const active = isActive(m.href) || m.children.some((c) => isActive(c.href) || (c.children ?? []).some((g) => isActive(g.href)));
-              const tab = `flex h-12 items-center gap-1.5 border-b-2 text-[0.95rem] font-medium hover:text-soft focus-visible:text-soft ${active || isOpen ? "border-signal text-soft" : "border-transparent"}`;
+              const tab = `flex h-12 items-center gap-1 whitespace-nowrap border-b-2 text-[0.875rem] font-medium hover:text-soft focus-visible:text-soft ${active || isOpen ? "border-signal text-soft" : "border-transparent"}`;
               const toggle = () => setSub(isOpen && openSub?.by === "click" ? null : { id: m.id, path: pathname, by: "click" });
               return (
                 <li
@@ -396,20 +396,20 @@ export default function Header({
                   }}
                 >
                   {!kids ? (
-                    <Link href={full(m.href)} aria-current={isActive(m.href) ? "page" : undefined} className={`${tab} px-4`}>
+                    <Link href={full(m.href)} aria-current={isActive(m.href) ? "page" : undefined} className={`${tab} px-2.5`}>
                       {m.label}
                     </Link>
                   ) : m.href === "#" ? (
-                    <button type="button" data-sub={m.id} aria-expanded={isOpen} onClick={toggle} className={`${tab} px-4`}>
+                    <button type="button" data-sub={m.id} aria-expanded={isOpen} onClick={toggle} className={`${tab} px-2.5`}>
                       {m.label}
                       <Caret open={isOpen} />
                     </button>
                   ) : (
                     <div className="flex items-stretch">
-                      <Link href={full(m.href)} aria-current={isActive(m.href) ? "page" : undefined} className={`${tab} ps-4 pe-1`}>
+                      <Link href={full(m.href)} aria-current={isActive(m.href) ? "page" : undefined} className={`${tab} ps-2.5 pe-0.5`}>
                         {m.label}
                       </Link>
-                      <button type="button" data-sub={m.id} aria-label={m.label} aria-expanded={isOpen} onClick={toggle} className={`${tab} ps-1 pe-3`}>
+                      <button type="button" data-sub={m.id} aria-label={m.label} aria-expanded={isOpen} onClick={toggle} className={`${tab} ps-0.5 pe-2`}>
                         <Caret open={isOpen} />
                       </button>
                     </div>

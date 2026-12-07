@@ -80,3 +80,20 @@ export async function changePassword(_prev: PasswordState, form: FormData): Prom
   refresh(); // the page behind the form (the card, the "choose a new password" notice) must show the new state
   return { done: true };
 }
+
+export type ProfileState = { error?: keyof Dict; done?: boolean };
+
+/** A member corrects their own name, email and designation. Mobile (the login), division and branch stay with the office. */
+export async function updateProfile(_prev: ProfileState, form: FormData): Promise<ProfileState> {
+  const m = await getMember();
+  if (!m) redirect(`/${langOf(form)}/member/login`);
+  const name = clean(form.get("name"), 120);
+  const email = clean(form.get("email"), 160);
+  const designation = clean(form.get("designation"), 120);
+  if (await tooMany("mprofile", String(m.id), 20, 3600)) return { error: "errLimit" };
+  if (name.length < 2) return { error: "errName" };
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "errEmail" };
+  await getDb().update(schema.members).set({ name, email: email || null, designation: designation || null }).where(eq(schema.members.id, m.id));
+  refresh();
+  return { done: true };
+}

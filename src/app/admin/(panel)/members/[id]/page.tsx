@@ -65,7 +65,6 @@ export default async function MemberAdmin({ params, searchParams }: { params: Pr
             <Field label="Name"><input name="name" required defaultValue={m.name} className={inputCls} /></Field>
             <Field label="Mobile number" hint="The member signs in with this. It cannot be changed here."><input value={m.mobile} readOnly className={`${inputCls} bg-paper`} /></Field>
             <Field label="Email"><input name="email" defaultValue={m.email ?? ""} className={inputCls} /></Field>
-            <Field label="Employee ID"><input name="employeeId" defaultValue={m.employeeId ?? ""} className={inputCls} /></Field>
             <Field label="Division">
               <select name="divisionId" defaultValue={m.divisionId ?? ""} disabled={admin.role === "division_admin"} className={inputCls}>
                 {divisions.map((d) => <option key={d.id} value={d.id}>{d.nameEn}</option>)}

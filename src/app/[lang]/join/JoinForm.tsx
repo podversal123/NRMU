@@ -138,11 +138,6 @@ function FormBody({ ui, lang, divisions, branches, departments, state, action, p
               <Req />
               <input name="designation" required placeholder={ui.phDesignation} defaultValue={v.designation} className={input} />
             </label>
-            <label className="block font-medium sm:col-span-2 lg:col-span-1">
-              {ui.formEmployeeId}
-              <Req />
-              <input name="employeeId" required placeholder={ui.phEmployeeId} defaultValue={v.employeeId} className={input} />
-            </label>
           </div>
         </section>
 

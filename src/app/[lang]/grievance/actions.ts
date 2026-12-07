@@ -18,18 +18,16 @@ export async function submitGrievance(_prev: SubmitState, form: FormData): Promi
   const name = clean(form.get("name"), 120);
   const mobile = normMobile(clean(form.get("mobile"), 20));
   const email = clean(form.get("email"), 160);
-  const employeeId = clean(form.get("employeeId"), 40);
   const divisionId = Number(clean(form.get("division"), 10)) || null;
   const typeId = Number(clean(form.get("type"), 10)) || null;
   const subject = clean(form.get("subject"), 200);
   const details = clean(form.get("details"), 4000);
-  const values = { name, mobile, email, employeeId, division: divisionId ? String(divisionId) : "", type: typeId ? String(typeId) : "", subject, details };
+  const values = { name, mobile, email, division: divisionId ? String(divisionId) : "", type: typeId ? String(typeId) : "", subject, details };
 
   if (await tooMany("grievance-ip", await clientKey(), 20, 3600)) return { error: "errLimit", values };
   if (name.length < 2) return { error: "errName", values };
   if (!/^[6-9]\d{9}$/.test(mobile)) return { error: "errMobile", values };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "errEmail", values };
-  if (!employeeId) return { error: "errEmployeeId", values };
   if (!divisionId) return { error: "errDivision", values };
   // a type is needed whenever the admin has set some up; with none there is nothing to choose
   if (!typeId && (await getGrievanceTypes()).length > 0) return { error: "errType", values };
@@ -53,7 +51,7 @@ export async function submitGrievance(_prev: SubmitState, form: FormData): Promi
       const ticket = `${prefix}-${stamp}-${String(Math.floor(10000 + Math.random() * 90000))}`;
       const inserted = await db
         .insert(schema.grievances)
-        .values({ ticket, name, mobile, email: email || null, employeeId: employeeId || null, divisionId, typeId, subject, details })
+        .values({ ticket, name, mobile, email: email || null, divisionId, typeId, subject, details })
         .onConflictDoNothing({ target: schema.grievances.ticket })
         .returning({ id: schema.grievances.id });
       if (inserted.length) {

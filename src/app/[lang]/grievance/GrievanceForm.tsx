@@ -76,7 +76,6 @@ function FormBody({
     name: v.name ?? "",
     mobile: mobileDigits(v.mobile ?? ""),
     email: v.email ?? "",
-    employeeId: v.employeeId ?? "",
     division: v.division ?? "",
     type: v.type ?? "",
     subject: v.subject ?? "",
@@ -88,7 +87,6 @@ function FormBody({
     f.name.trim().length >= 2,
     /^[6-9]\d{9}$/.test(f.mobile),
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim()),
-    f.employeeId.trim() !== "",
     f.division !== "",
     ...(types.length > 0 ? [f.type !== ""] : []),
     f.subject.trim().length >= 3,
@@ -125,15 +123,10 @@ function FormBody({
             <Req />
             <MobileInput name="mobile" required placeholder={ui.phMobile} defaultValue={v.mobile} onValue={(mobile) => setF((p) => ({ ...p, mobile }))} className={field} />
           </label>
-          <label className="block font-medium">
+          <label className="block font-medium sm:col-span-2">
             {ui.formEmail}
             <Req />
             <input name="email" type="email" required autoComplete="email" placeholder={ui.phEmail} defaultValue={v.email} onChange={track("email")} className={input} />
-          </label>
-          <label className="block font-medium">
-            {ui.formEmployeeId}
-            <Req />
-            <input name="employeeId" required placeholder={ui.phEmployeeId} defaultValue={v.employeeId} onChange={track("employeeId")} className={input} />
           </label>
           <label className="block font-medium sm:col-span-2">
             {ui.formDivision}

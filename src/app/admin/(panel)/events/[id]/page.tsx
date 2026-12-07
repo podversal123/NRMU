@@ -49,8 +49,8 @@ export default async function EditEvent({ params, searchParams }: { params: Prom
             fields={[{ name: "title", label: "Title" }, { name: "venue", label: "Venue" }, { name: "description", label: "Details", rows: 3 }]}
             value={ev?.i18n}
           />
-          <UploadField name="agenda" label="Agenda (PDF)" kind="document" folder="events" initial={ev?.agendaUrl ? [ev.agendaUrl] : []} />
-          <UploadField name="minutes" label="Minutes (PDF), add after the meeting" kind="document" folder="events" initial={ev?.minutesUrl ? [ev.minutesUrl] : []} />
+          <UploadField name="agenda" label="Agenda (PDF, Word, JPG or PNG)" kind="document" folder="events" initial={ev?.agendaUrl ? [ev.agendaUrl] : []} />
+          <UploadField name="minutes" label="Minutes (PDF, Word, JPG or PNG), add after the meeting" kind="document" folder="events" initial={ev?.minutesUrl ? [ev.minutesUrl] : []} />
         </Card>
         <Card className="space-y-5">
           <Field label="Division" hint="Leave empty for an event of the whole union.">

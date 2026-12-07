@@ -12,6 +12,7 @@ import { getUi, pick } from "@/lib/queries";
 import { pickText } from "@/lib/text3";
 import ChangePasswordForm from "./ChangePasswordForm";
 import { memberLogout } from "./actions";
+import ProfileForm from "./ProfileForm";
 import PrintButton from "./PrintButton";
 
 // A page about one signed-in person: rendered per request, never cached, never indexed.
@@ -105,6 +106,17 @@ async function Account({ params }: { params: Promise<{ lang: string }> }) {
                   {ui.memSignOut}
                 </button>
               </form>
+            </div>
+
+            <div className="no-print">
+              <ProfileForm
+                lang={lang}
+                ui={ui}
+                values={{ name: m.name, email: m.email ?? "", designation: m.designation ?? "" }}
+                title={pick(lang, "Edit my details", "अपना विवरण बदलें", undefined)}
+                save={pick(lang, "Save changes", "बदलाव सहेजें", undefined)}
+                saved={pick(lang, "Your details are saved.", "आपका विवरण सहेज लिया गया है।", undefined)}
+              />
             </div>
 
             <MyPosts lang={lang} memberId={m.id} ui={ui} />

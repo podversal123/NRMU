@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   const token = typeof body.token === "string" ? body.token : "";
   if (!TOKEN.test(token) || (body.event !== "joined" && body.event !== "left")) return new NextResponse(null, { status: 400 });
 
-  if (await limited("presence", { perAddress: 300, perSecret: { id: token, max: 40 }, windowSeconds: 600 })) {
+  if (await limited("presence", { perAddress: 1500, perSecret: { id: token, max: 40 }, windowSeconds: 600 })) {
     return new NextResponse(null, { status: 429, headers: { "Retry-After": "300" } });
   }
   const db = getDb();

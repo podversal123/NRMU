@@ -11,6 +11,9 @@ import OtherLanguages from "../../../OtherLanguages";
 import { DeleteButton, SubmitButton } from "../../../SubmitButton";
 import { Card, Field, Notice, PageTitle, inputCls, td, th } from "../../../ui";
 import { CopyAll, CopyText, SendButtons } from "./InviteeLinks";
+import PeoplePicker from "../PeoplePicker";
+import { MEET_LIMIT } from "../limits";
+import { pickerData } from "../people";
 import { addInvitees, addOfficeBearers, deleteMeeting, removeInvitees, saveAttendance, saveMeeting, saveRecord } from "../actions";
 
 // Always depends on the signed-in admin, so it is rendered per request.
@@ -38,11 +41,12 @@ export default async function EditMeeting({ params, searchParams }: { params: Pr
   const [m] = isNew ? [] : await db.select().from(schema.meetings).where(eq(schema.meetings.id, Number(id))).limit(1);
   if (!isNew && !m) notFound();
 
-  const [types, divisions, invitees, offsets] = await Promise.all([
+  const [types, divisions, invitees, offsets, picker] = await Promise.all([
     db.select().from(schema.meetingTypes).where(eq(schema.meetingTypes.active, true)).orderBy(asc(schema.meetingTypes.sort)),
     db.select().from(schema.divisions).orderBy(asc(schema.divisions.sort)),
     isNew ? [] : db.select().from(schema.meetingInvitees).where(eq(schema.meetingInvitees.meetingId, Number(id))).orderBy(asc(schema.meetingInvitees.id)),
     reminderOffsets(),
+    pickerData(),
   ]);
   const now = new Date();
   const state = m ? meetingState(m, now) : null;
@@ -55,7 +59,9 @@ export default async function EditMeeting({ params, searchParams }: { params: Pr
   const whenText = m ? fmtWhen(m.startsAt) + " (IST, UTC+5:30)" : "";
 
   const meet = m?.meetLink ?? null;
-  const canHost = Boolean(m) && m!.mode !== "in_person" && m!.status === "scheduled" && (Boolean(meet) || videoConfigured()) && now.getTime() >= m!.startsAt.getTime() - 3600000 && now.getTime() <= m!.endsAt.getTime() + 3600000;
+  const open = Boolean(m) && m!.mode !== "in_person" && m!.status === "scheduled" && now.getTime() <= m!.endsAt.getTime() + 3600000;
+  // a Google Meet can be opened at any time; the built-in call only from an hour before
+  const canHost = open && (Boolean(meet) || (videoConfigured() && now.getTime() >= m!.startsAt.getTime() - 3600000));
   const statusText = !m ? "" : state === "live" ? "Live now" : state === "upcoming" ? `Starts ${relative(m.startsAt, now)}` : state === "cancelled" ? "Cancelled" : state === "completed" ? "Completed" : "Time is over. Mark it completed in step 3.";
   const section = "font-display text-2xl font-bold sm:col-span-2";
   const step = "mb-3 mt-10 flex items-center gap-3 font-display text-2xl font-bold";
@@ -98,9 +104,9 @@ export default async function EditMeeting({ params, searchParams }: { params: Pr
             </div>
           </div>
           {m.mode !== "in_person" && meet && (
-            <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
-              <span className="font-semibold">Google Meet link:</span>
-              <a href={meet} target="_blank" rel="noopener noreferrer" className="break-all text-brand underline underline-offset-4">{meet}</a>
+            <div className="mt-4 flex flex-wrap items-center gap-3 border-2 border-ink bg-paper p-4">
+              <span className="font-bold">Google Meet link:</span>
+              <a href={meet} target="_blank" rel="noopener noreferrer" className="break-all text-lg font-semibold text-brand underline underline-offset-4">{meet}</a>
               <CopyText text={meet} />
             </div>
           )}
@@ -109,9 +115,7 @@ export default async function EditMeeting({ params, searchParams }: { params: Pr
               {meet
                 ? m.status !== "scheduled"
                   ? "The meeting is not scheduled any more."
-                  : canHost
-                    ? "Press Join Google Meet to start. Invitees open their own link on this site, and the Join button there takes them into this Meet. Let them in when they ask to join."
-                    : "The Join Google Meet button appears here an hour before the meeting starts. Invitees see their Join button 15 minutes before the start."
+                  : "Send each invitee their own link from step 2: their Join button appears 15 minutes before the start and attendance is marked by it. Open the Meet with the Google account that owns it, and press Admit when people ask to join."
                 : googleMeetConfigured()
                   ? "No Google Meet link yet. Press Save changes to try again."
                   : !videoConfigured()
@@ -175,7 +179,7 @@ export default async function EditMeeting({ params, searchParams }: { params: Pr
           />
 
           <h3 className={`${section} border-t border-line pt-5`}>Notice and website</h3>
-          <div className="sm:col-span-2"><UploadField name="notice" label="Notice of the meeting (PDF or Word)" kind="document" folder="meetings" initial={m?.noticeUrl ? [m.noticeUrl] : []} /></div>
+          <div className="sm:col-span-2"><UploadField name="notice" label="Notice of the meeting (PDF, Word, JPG or PNG)" kind="document" folder="meetings" initial={m?.noticeUrl ? [m.noticeUrl] : []} /></div>
           <label className="flex items-start gap-3 font-semibold sm:col-span-2">
             <input type="checkbox" name="isPublic" defaultChecked={m?.isPublic ?? false} className="mt-0.5 h-6 w-6 shrink-0" />
             <span>
@@ -184,8 +188,17 @@ export default async function EditMeeting({ params, searchParams }: { params: Pr
             </span>
           </label>
 
+          {isNew && (
+            <div className="border-t border-line pt-5 sm:col-span-2">
+              <h3 className="mb-1 font-display text-2xl font-bold">Who to invite</h3>
+              <p className="mb-4 text-sm text-muted">Tick the people now, or add them after saving. Other people (not office bearers) can be added after saving.</p>
+              <PeoplePicker {...picker} />
+            </div>
+          )}
+
           <div className="sticky bottom-0 -mx-5 -mb-5 flex flex-wrap items-center gap-4 border-t border-line bg-white px-5 py-4 sm:-mx-6 sm:-mb-6 sm:col-span-2 sm:px-6">
             <SubmitButton className="btn-primary min-h-12 px-10 text-lg">{isNew ? "Schedule meeting" : "Save changes"}</SubmitButton>
+            {googleMeetConfigured() && <p className="text-sm font-semibold">Online and mixed meetings get their Google Meet link when you press this.</p>}
             <p className="text-sm text-muted">
               {offsets.length ? `Reminders go out ${offsets.map(minutesLabel).join(", ")} before the meeting.` : "No reminders are set."}
             </p>
@@ -198,18 +211,16 @@ export default async function EditMeeting({ params, searchParams }: { params: Pr
           <h2 id="people" className={step}><span className={stepNo}>2</span> Invitees ({invitees.length})</h2>
           <Card>
             <p className="mt-1 text-sm text-muted">{count.yes} coming · {count.attended} attended</p>
+            {meet && invitees.length > MEET_LIMIT && <p className="mt-2 text-sm font-semibold text-brand">Only {MEET_LIMIT} people can be in one Google Meet on a free account.</p>}
 
-            <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <form action={addOfficeBearers} className="space-y-3">
-                <input type="hidden" name="meetingId" value={m.id} />
-                <Field label="Invite office bearers" hint="Adds every active office bearer of the group you choose.">
-                  <select name="group" className={inputCls} defaultValue={m.divisionId ?? "central"}>
-                    <option value="central">Central office bearers</option>
-                    {divisions.map((d) => <option key={d.id} value={d.id}>{d.nameEn}</option>)}
-                  </select>
-                </Field>
-                <SubmitButton className="rounded-full border-2 border-ink px-5 py-2.5 font-semibold hover:bg-ink hover:text-white">Add them</SubmitButton>
-              </form>
+            <form action={addOfficeBearers} className="mt-5 space-y-4">
+              <input type="hidden" name="meetingId" value={m.id} />
+              <h3 className="font-display text-xl font-bold">Invite office bearers</h3>
+              <PeoplePicker key={invitees.length} {...picker} invited={invitees.flatMap((i) => (i.officeBearerId ? [i.officeBearerId] : []))} startDivision={m.divisionId} />
+              <SubmitButton className="btn-primary px-6 py-2.5">Add selected people</SubmitButton>
+            </form>
+
+            <div className="mt-8 border-t border-line pt-5">
               <form action={addInvitees} className="space-y-3">
                 <input type="hidden" name="meetingId" value={m.id} />
                 <Field label="Invite other people" hint="One per line: name, mobile, email. Mobile and email are optional. For a number outside India start with + and the country code, like +44 7911 123456.">
@@ -229,7 +240,7 @@ export default async function EditMeeting({ params, searchParams }: { params: Pr
                       {invitees.map((i) => (
                         <tr key={i.id}>
                           <td className={td}>
-                            <input type="hidden" name="ids" value={i.id} />
+                            <input type="hidden" name="ids" value={i.id} /><input type="hidden" name={`was_${i.id}`} value={`${i.rsvp}|${i.attended}`} />
                             <p className="font-semibold">{i.name}</p>
                             {i.designation && <p className="text-sm text-muted">{i.designation}</p>}
                             {i.joinedAt && <p className="text-sm font-semibold text-brand-deep">Pressed Join at {fmtTime(i.joinedAt)}</p>}
@@ -269,7 +280,7 @@ export default async function EditMeeting({ params, searchParams }: { params: Pr
                 </select>
               </Field>
               <Field label="Link to the recording" hint="Paste the link to a recording made elsewhere."><input name="recordingUrl" defaultValue={m.recordingUrl ?? ""} className={inputCls} /></Field>
-              <div className="sm:col-span-2"><UploadField name="minutes" label="Minutes (PDF or Word)" kind="document" folder="meetings" initial={m.minutesUrl ? [m.minutesUrl] : []} /></div>
+              <div className="sm:col-span-2"><UploadField name="minutes" label="Minutes (PDF, Word, JPG or PNG)" kind="document" folder="meetings" initial={m.minutesUrl ? [m.minutesUrl] : []} /></div>
               <Field label="Minutes in text" className="sm:col-span-2"><textarea name="minutesText" rows={8} defaultValue={m.minutesText ?? ""} className={inputCls} /></Field>
               <Field label="Resolutions (English)" hint="One resolution per line. Shown publicly only when the meeting is public."><textarea name="resolutionsEn" rows={5} defaultValue={m.resolutionsEn ?? ""} className={inputCls} /></Field>
               <Field label="Resolutions (Hindi)"><textarea name="resolutionsHi" rows={5} defaultValue={m.resolutionsHi ?? ""} className={inputCls} /></Field>
