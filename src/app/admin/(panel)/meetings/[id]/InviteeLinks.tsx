@@ -90,3 +90,21 @@ export function CopyAll({ people, lang }: { people: Person[]; lang: string }) {
     </button>
   );
 }
+
+/** Copies any text (for example the Google Meet link). */
+export function CopyText({ text }: { text: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        await copy(text);
+        setDone(true);
+        setTimeout(() => setDone(false), 1800);
+      }}
+      className={`${base} border-line hover:border-ink`}
+    >
+      {done ? "Copied" : "Copy Meet link"}
+    </button>
+  );
+}

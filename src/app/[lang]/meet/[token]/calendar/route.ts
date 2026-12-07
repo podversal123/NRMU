@@ -46,7 +46,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ lang
   const link = `${new URL(request.url).origin}/${lang}/meet/${token}`;
   const title = tr(lang, m, "title");
   const agenda = tr(lang, m, "agenda");
-  const venue = m.mode === "online" ? "Online (video call)" : tr(lang, m, "venue");
+  const venue = m.mode === "online" ? (m.meetLink ?? "Online (video call)") : tr(lang, m, "venue");
   const description = [agenda && `${agenda}`, `${link}`].filter(Boolean).join("\n\n");
 
   const lines = [

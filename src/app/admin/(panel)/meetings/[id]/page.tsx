@@ -4,12 +4,13 @@ import { asc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
 import { videoConfigured } from "@/lib/agora";
+import { googleMeetConfigured } from "@/lib/google-meet";
 import { fmtTime, fmtWhen, meetingState, MODES, relative, reminderOffsets, RSVPS, toIst } from "@/lib/meetings";
 import UploadField from "../../../UploadField";
 import OtherLanguages from "../../../OtherLanguages";
 import { DeleteButton, SubmitButton } from "../../../SubmitButton";
 import { Card, Field, Notice, PageTitle, inputCls, td, th } from "../../../ui";
-import { CopyAll, SendButtons } from "./InviteeLinks";
+import { CopyAll, CopyText, SendButtons } from "./InviteeLinks";
 import { addInvitees, addOfficeBearers, deleteMeeting, removeInvitees, saveAttendance, saveMeeting, saveRecord } from "../actions";
 
 // Always depends on the signed-in admin, so it is rendered per request.
@@ -53,7 +54,8 @@ export default async function EditMeeting({ params, searchParams }: { params: Pr
   const linkLang = m?.titleHi ? "hi" : "en";
   const whenText = m ? fmtWhen(m.startsAt) + " (IST, UTC+5:30)" : "";
 
-  const canHost = Boolean(m) && m!.mode !== "in_person" && m!.status === "scheduled" && videoConfigured() && now.getTime() >= m!.startsAt.getTime() - 3600000 && now.getTime() <= m!.endsAt.getTime() + 3600000;
+  const meet = m?.meetLink ?? null;
+  const canHost = Boolean(m) && m!.mode !== "in_person" && m!.status === "scheduled" && (Boolean(meet) || videoConfigured()) && now.getTime() >= m!.startsAt.getTime() - 3600000 && now.getTime() <= m!.endsAt.getTime() + 3600000;
   const statusText = !m ? "" : state === "live" ? "Live now" : state === "upcoming" ? `Starts ${relative(m.startsAt, now)}` : state === "cancelled" ? "Cancelled" : state === "completed" ? "Completed" : "Time is over. Mark it completed in step 3.";
   const section = "font-display text-2xl font-bold sm:col-span-2";
   const step = "mb-3 mt-10 flex items-center gap-3 font-display text-2xl font-bold";
@@ -68,6 +70,7 @@ export default async function EditMeeting({ params, searchParams }: { params: Pr
       />
       {sp.saved && <Notice>Saved.</Notice>}
       {sp.added && <Notice>{Number(sp.added) ? `${sp.added} ${Number(sp.added) === 1 ? "person" : "people"} added.` : "Nobody new to add. They are already in the list."}</Notice>}
+      {sp.meet === "failed" && <Notice kind="err">The meeting is saved, but Google Meet could not be reached, so there is no Meet link yet. Press Save changes to try again.</Notice>}
       {sp.error && <Notice kind="err">{ERRORS[sp.error] ?? "Please check the form."}</Notice>}
 
       {m && (
@@ -81,8 +84,8 @@ export default async function EditMeeting({ params, searchParams }: { params: Pr
             </div>
             <div className="flex flex-wrap items-center gap-3">
               {canHost && (
-                <a href={`/admin/meetings/${m.id}/room`} className="btn-primary inline-flex min-h-14 items-center px-8 text-lg">
-                  ▶ Join video call
+                <a href={meet ?? `/admin/meetings/${m.id}/room`} {...(meet ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="btn-primary inline-flex min-h-14 items-center px-8 text-lg">
+                  {meet ? "▶ Join Google Meet" : "▶ Join video call"}
                 </a>
               )}
               <form action={deleteMeeting}>
@@ -94,15 +97,30 @@ export default async function EditMeeting({ params, searchParams }: { params: Pr
               </form>
             </div>
           </div>
+          {m.mode !== "in_person" && meet && (
+            <div className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+              <span className="font-semibold">Google Meet link:</span>
+              <a href={meet} target="_blank" rel="noopener noreferrer" className="break-all text-brand underline underline-offset-4">{meet}</a>
+              <CopyText text={meet} />
+            </div>
+          )}
           {m.mode !== "in_person" && (
             <p className="mt-4 text-sm text-muted">
-              {!videoConfigured()
-                ? "The video service is not set up on this site yet, so there is no call."
-                : m.status !== "scheduled"
-                  ? "The call is closed because the meeting is not scheduled any more."
+              {meet
+                ? m.status !== "scheduled"
+                  ? "The meeting is not scheduled any more."
                   : canHost
-                    ? "Press Join video call to start. Invitees can come in from 15 minutes before the start, using their own link. The call is not recorded by the site."
-                    : "The Join video call button appears here an hour before the meeting starts. Invitees can join from 15 minutes before the start, using their own link."}
+                    ? "Press Join Google Meet to start. Invitees open their own link on this site, and the Join button there takes them into this Meet. Let them in when they ask to join."
+                    : "The Join Google Meet button appears here an hour before the meeting starts. Invitees see their Join button 15 minutes before the start."
+                : googleMeetConfigured()
+                  ? "No Google Meet link yet. Press Save changes to try again."
+                  : !videoConfigured()
+                    ? "Google Meet is not set up on this site yet, so there is no call."
+                    : m.status !== "scheduled"
+                      ? "The call is closed because the meeting is not scheduled any more."
+                      : canHost
+                        ? "Press Join video call to start. Invitees can come in from 15 minutes before the start, using their own link. The call is not recorded by the site."
+                        : "The Join video call button appears here an hour before the meeting starts. Invitees can join from 15 minutes before the start, using their own link."}
             </p>
           )}
           <nav aria-label="Steps" className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4 text-sm font-semibold">
@@ -138,7 +156,7 @@ export default async function EditMeeting({ params, searchParams }: { params: Pr
           <h3 className={`${section} border-t border-line pt-5`}>When and where</h3>
           <Field label="Starts (India time) *"><input type="datetime-local" name="startsAt" required defaultValue={toIst(m?.startsAt ?? nextHour)} className={inputCls} /></Field>
           <Field label="Ends (India time) *"><input type="datetime-local" name="endsAt" required defaultValue={toIst(m?.endsAt ?? new Date(nextHour.getTime() + 3600000))} className={inputCls} /></Field>
-          <Field label="How it is held" hint="Online meetings get a video call on this site.">
+          <Field label="How it is held" hint="Online and mixed meetings get a Google Meet link.">
             <select name="mode" defaultValue={m?.mode ?? "online"} className={inputCls}>
               {MODES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>

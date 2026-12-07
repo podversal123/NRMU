@@ -9,6 +9,7 @@ import type { I18n } from "@/lib/i18n";
 import { readI18n } from "@/lib/i18n-form";
 import { deleteBlobs, isOwnBlobUrl } from "@/lib/blob";
 import { fromIst, MODES, reminderOffsets, RSVPS } from "@/lib/meetings";
+import { createMeet, deleteMeet, googleMeetConfigured, updateMeet } from "@/lib/google-meet";
 
 const str = (f: FormData, k: string, max = 300) => String(f.get(k) ?? "").trim().slice(0, max);
 const num = (f: FormData, k: string) => Number(str(f, k, 10)) || null;
@@ -23,6 +24,40 @@ async function planReminders(meetingId: number) {
   await db.delete(schema.meetingReminders).where(eq(schema.meetingReminders.meetingId, meetingId));
   const offsets = await reminderOffsets();
   if (offsets.length) await db.insert(schema.meetingReminders).values(offsets.map((minutesBefore) => ({ meetingId, minutesBefore })));
+}
+
+/**
+ * Keeps the Google Calendar event (and its Meet link) in step with the meeting: made for an online or mixed
+ * meeting, moved when it changes, removed when the meeting becomes in person or is cancelled. A completed
+ * meeting is left as it is. Never throws, so a Google problem cannot lose what was typed. Returns false when
+ * Google could not be reached.
+ */
+async function syncMeet(meetingId: number) {
+  if (!googleMeetConfigured()) return true;
+  const db = getDb();
+  const [m] = await db.select().from(schema.meetings).where(eq(schema.meetings.id, meetingId)).limit(1);
+  if (!m) return true;
+  try {
+    if (m.mode === "in_person" || m.status === "cancelled") {
+      if (m.meetEventId) {
+        await deleteMeet(m.meetEventId);
+        await db.update(schema.meetings).set({ meetLink: null, meetEventId: null }).where(eq(schema.meetings.id, meetingId));
+      }
+      return true;
+    }
+    if (m.status === "completed") return true;
+    const event = { title: m.titleEn, description: m.agendaEn, startsAt: m.startsAt, endsAt: m.endsAt };
+    if (m.meetEventId) {
+      await updateMeet(m.meetEventId, event);
+    } else {
+      const made = await createMeet(event, `nrmu-${meetingId}-${Date.now()}`);
+      await db.update(schema.meetings).set({ meetLink: made.meetLink, meetEventId: made.eventId }).where(eq(schema.meetings.id, meetingId));
+    }
+    return true;
+  } catch (e) {
+    console.error("Google Meet sync failed", e);
+    return false;
+  }
 }
 
 export async function saveMeeting(form: FormData) {
@@ -75,16 +110,18 @@ export async function saveMeeting(form: FormData) {
     id = row.id;
     await planReminders(id);
   }
+  const meetOk = await syncMeet(id);
   updateTag("meetings");
-  redirect(`/admin/meetings/${id}?saved=1`);
+  redirect(`/admin/meetings/${id}?saved=1${meetOk ? "" : "&meet=failed"}`);
 }
 
 export async function deleteMeeting(form: FormData) {
   await guard();
   const id = Number(form.get("id"));
   if (id) {
-    const [row] = await getDb().delete(schema.meetings).where(eq(schema.meetings.id, id)).returning({ minutesUrl: schema.meetings.minutesUrl, noticeUrl: schema.meetings.noticeUrl });
+    const [row] = await getDb().delete(schema.meetings).where(eq(schema.meetings.id, id)).returning({ minutesUrl: schema.meetings.minutesUrl, noticeUrl: schema.meetings.noticeUrl, meetEventId: schema.meetings.meetEventId });
     await deleteBlobs([row?.minutesUrl, row?.noticeUrl]);
+    if (row?.meetEventId && googleMeetConfigured()) await deleteMeet(row.meetEventId).catch((e) => console.error("Google Meet delete failed", e));
     updateTag("meetings");
   }
   redirect("/admin/meetings?deleted=1");
@@ -116,8 +153,10 @@ export async function saveRecord(form: FormData) {
     })
     .where(eq(schema.meetings.id, id));
   if (before.minutesUrl && before.minutesUrl !== minutesUrl) await deleteBlobs([before.minutesUrl]);
+  // Cancelling removes the Google event and its link; scheduling the meeting again makes a new one.
+  const meetOk = await syncMeet(id);
   updateTag("meetings");
-  redirect(`/admin/meetings/${id}?saved=1#record`);
+  redirect(`/admin/meetings/${id}?saved=1${meetOk ? "" : "&meet=failed"}#record`);
 }
 
 /** Replaces the given fields of a meeting's `i18n` and keeps the others. */

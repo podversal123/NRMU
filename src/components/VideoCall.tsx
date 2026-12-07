@@ -384,7 +384,7 @@ export default function VideoCall({
               {w.audioBlocked}
             </button>
           )}
-          <div className="grid flex-1 content-start gap-2 overflow-y-auto p-2 sm:grid-cols-2 sm:p-4 lg:grid-cols-3">
+          <div className={`mx-auto grid w-full flex-1 content-center gap-2 overflow-y-auto p-2 sm:p-4 ${remotes.length === 0 ? "max-w-5xl grid-cols-1" : remotes.length <= 3 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"}`}>
             <Tile track={sharing ? shown.screen : shown.cam} name={selfName} tag={w.you} muted={!micOn} off={!sharing && !camOn} />
             {remotes.map((u) => (
               <Tile key={u.uid} track={u.videoTrack} name={nameOf(Number(u.uid))} tag={Number(u.uid) >= 1_000_000_000 ? w.host : undefined} muted={!u.hasAudio} off={!u.hasVideo} />

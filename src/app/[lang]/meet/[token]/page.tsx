@@ -69,7 +69,7 @@ async function Invitation({ params, searchParams }: { params: Promise<{ lang: st
   const held = m.mode === "online" ? ui.mHeldOnline : m.mode === "hybrid" ? ui.mHeldHybrid : ui.mHeldInPerson;
   const replyLabel: Record<string, string> = { yes: ui.mYes, maybe: ui.mMaybe, no: ui.mNo, pending: ui.mNoReply };
   // The video call opens 15 minutes before the start, for online and mixed meetings.
-  const online = !closed && m.mode !== "in_person" && videoConfigured();
+  const online = !closed && m.mode !== "in_person" && (Boolean(m.meetLink) || videoConfigured());
   const canJoin = online && Date.now() >= m.startsAt.getTime() - 15 * 60 * 1000;
   const note = state === "cancelled" ? ui.mCancelled : closed ? ui.mOver : state === "live" ? ui.mLive : null;
 
@@ -110,7 +110,7 @@ async function Invitation({ params, searchParams }: { params: Promise<{ lang: st
         )}
 
         {canJoin ? (
-          <Link href={`/${lang}/meet/${token}/call`} className="btn-primary flex min-h-14 items-center justify-center text-lg sm:inline-flex sm:px-10">
+          <Link href={`/${lang}/meet/${token}/call`} prefetch={false} className="btn-primary flex min-h-14 items-center justify-center text-lg sm:inline-flex sm:px-10">
             {ui.mJoin}
           </Link>
         ) : (

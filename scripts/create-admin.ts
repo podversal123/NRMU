@@ -46,5 +46,7 @@ async function main() {
 
 main().catch((e) => {
   console.error("\nNot created:", e instanceof Error ? e.message : e, "\n");
+  const cause = e instanceof Error ? (e as { cause?: unknown }).cause : undefined;
+  if (cause) console.error("Real cause:", cause instanceof Error ? cause.message : cause, "\n");
   process.exit(1);
 });

@@ -441,6 +441,9 @@ export const meetings = pgTable(
     agendaEn: text("agenda_en"),
     agendaHi: text("agenda_hi"),
     status: text("status").notNull().default("scheduled"), // scheduled | completed | cancelled
+    /** The Google Meet link and the Google Calendar event it belongs to (made by lib/google-meet.ts). Empty on older meetings, which use the built-in call. */
+    meetLink: text("meet_link"),
+    meetEventId: text("meet_event_id"),
     /** A link pasted by hand (for example a recording made elsewhere). */
     recordingUrl: text("recording_url"),
     minutesUrl: text("minutes_url"),
