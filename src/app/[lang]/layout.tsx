@@ -22,7 +22,7 @@ import Header from "@/components/Header";
 import { TEXT_SIZES } from "@/lib/text-size";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
-import { altLang, isLang, isRtl } from "@/lib/i18n";
+import { altLang, isLang, isRtl, prerenderLocales } from "@/lib/i18n";
 import { getDivisionMenu, getMenu, getSettings, pick, setting, getUi, type MenuItem } from "@/lib/queries";
 
 const roboto = Roboto({
@@ -52,7 +52,7 @@ const scripts = [bengali, gujarati, gurmukhi, kannada, malayalam, oriya, tamil, 
 
 /** English and Hindi are built ahead; the other languages are rendered on the first visit and then kept. */
 export function generateStaticParams() {
-  return [{ lang: "en" }, { lang: "hi" }];
+  return prerenderLocales.map((lang) => ({ lang }));
 }
 
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {

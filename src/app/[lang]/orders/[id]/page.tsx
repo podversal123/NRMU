@@ -8,7 +8,7 @@ import OrderFeedActions from "@/components/feed/OrderFeedActions";
 import PageHero from "@/components/PageHero";
 import PageTools from "@/components/PageTools";
 import SafeHtml from "@/components/SafeHtml";
-import { isLang, locales } from "@/lib/i18n";
+import { isLang, prerenderLocales } from "@/lib/i18n";
 import { getPost, getRecentPostIds } from "@/lib/content";
 import { downloadUrl, typeLabel } from "@/lib/download";
 import { formatDate, pick, getUi } from "@/lib/queries";
@@ -18,7 +18,7 @@ type Props = { params: Promise<{ lang: string; id: string }> };
 
 export async function generateStaticParams() {
   const ids = await getRecentPostIds(20);
-  return locales.flatMap((lang) => ids.map((id) => ({ lang, id: String(id) })));
+  return prerenderLocales.flatMap((lang) => ids.map((id) => ({ lang, id: String(id) })));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

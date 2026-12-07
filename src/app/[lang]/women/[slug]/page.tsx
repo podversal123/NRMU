@@ -5,7 +5,7 @@ import type { Metadata } from "next";
 import PageHero from "@/components/PageHero";
 import SafeHtml from "@/components/SafeHtml";
 import { CommitteeSideNav, calmTitle } from "@/components/WingParts";
-import { isLang, locales } from "@/lib/i18n";
+import { isLang, prerenderLocales } from "@/lib/i18n";
 import { getPage, getPages } from "@/lib/content";
 import { getSettings, getUi, pick, setting } from "@/lib/queries";
 import { navTitle } from "@/lib/nav";
@@ -48,7 +48,7 @@ function markTableHeads(html: string) {
 
 export async function generateStaticParams() {
   const pages = await getPages(setting(await getSettings(), "config.women.page_pattern", "en"));
-  return locales.flatMap((lang) => pages.map((p) => ({ lang, slug: p.slug })));
+  return prerenderLocales.flatMap((lang) => pages.map((p) => ({ lang, slug: p.slug })));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

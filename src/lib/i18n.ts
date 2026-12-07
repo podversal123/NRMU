@@ -36,6 +36,12 @@ export const LANGUAGES = [
 ] as const;
 
 export const locales = LANGUAGES.map((l) => l.code);
+/**
+ * Languages whose pages are made during the build. The others are made on the first visit and then cached.
+ * Making every detail page in all languages grew the build's cache data past the largest string JavaScript
+ * allows, and the deployment failed with "RangeError: Invalid string length".
+ */
+export const prerenderLocales = ["en", "hi"] as const;
 export type Lang = (typeof LANGUAGES)[number]["code"];
 export const isLang = (v: string): v is Lang => (locales as readonly string[]).includes(v);
 

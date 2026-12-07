@@ -4,7 +4,7 @@ import PageFallback from "@/components/PageFallback";
 import type { Metadata } from "next";
 import PageHero from "@/components/PageHero";
 import SafeHtml from "@/components/SafeHtml";
-import { isLang, locales } from "@/lib/i18n";
+import { isLang, prerenderLocales } from "@/lib/i18n";
 import { getPage, getPages } from "@/lib/content";
 import { getUi, pick } from "@/lib/queries";
 
@@ -12,7 +12,7 @@ type Props = { params: Promise<{ lang: string; slug: string }> };
 
 export async function generateStaticParams() {
   const pages = await getPages(".");
-  return locales.flatMap((lang) => pages.slice(0, 3).map((p) => ({ lang, slug: p.slug })));
+  return prerenderLocales.flatMap((lang) => pages.slice(0, 3).map((p) => ({ lang, slug: p.slug })));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

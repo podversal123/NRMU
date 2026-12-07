@@ -7,7 +7,7 @@ import BranchTable from "@/components/BranchTable";
 import BranchTarget from "@/components/BranchTarget";
 import OfficeList from "@/components/OfficeList";
 import PersonCard from "@/components/PersonCard";
-import { isLang, locales } from "@/lib/i18n";
+import { isLang, prerenderLocales } from "@/lib/i18n";
 import { getDivisionCards, getDivisionDetail } from "@/lib/content";
 import { pick, getSettings, getUi, setting } from "@/lib/queries";
 import { navTitle } from "@/lib/nav";
@@ -16,7 +16,7 @@ type Props = { params: Promise<{ lang: string; slug: string }> };
 
 export async function generateStaticParams() {
   const cards = await getDivisionCards();
-  return locales.flatMap((lang) => cards.map((d) => ({ lang, slug: d.slug })));
+  return prerenderLocales.flatMap((lang) => cards.map((d) => ({ lang, slug: d.slug })));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

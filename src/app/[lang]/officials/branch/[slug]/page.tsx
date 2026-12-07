@@ -4,7 +4,7 @@ import BranchTable from "@/components/BranchTable";
 import PageFallback from "@/components/PageFallback";
 import PageHero from "@/components/PageHero";
 import { getOfficeBearerParts } from "@/lib/content";
-import { isLang, locales } from "@/lib/i18n";
+import { isLang, prerenderLocales } from "@/lib/i18n";
 import { navTitle } from "@/lib/nav";
 import { getSettings, getUi, pick, setting } from "@/lib/queries";
 
@@ -12,7 +12,7 @@ type Props = { params: Promise<{ lang: string; slug: string }> };
 
 export async function generateStaticParams() {
   const parts = await getOfficeBearerParts();
-  return locales.flatMap((lang) => parts.divisions.filter((d) => d.branches.length).map((d) => ({ lang, slug: d.division.slug })));
+  return prerenderLocales.flatMap((lang) => parts.divisions.filter((d) => d.branches.length).map((d) => ({ lang, slug: d.division.slug })));
 }
 
 export async function generateMetadata({ params }: Props) {
