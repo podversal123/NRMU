@@ -3,7 +3,8 @@ import { sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { requireAdmin } from "@/lib/auth";
 import { fmtDay, fmtTime, getMeetingAlerts, meetingState, modeLabel, relative, type MeetingState } from "@/lib/meetings";
-import { LinkButton, Notice, PageTitle, td, th } from "../../ui";
+import { Badge, LinkButton, Notice, PageTitle, td, th, type Tone } from "../../ui";
+import { closeFinishedMeetings } from "@/lib/meeting-autoclose";
 
 // Always depends on the signed-in admin, so it is rendered per request.
 export const instant = false;
@@ -15,12 +16,12 @@ const VIEWS = [
   { key: "cancelled", label: "Cancelled" },
 ] as const;
 
-const BADGE: Record<MeetingState, { text: string; cls: string }> = {
-  live: { text: "Live now", cls: "bg-brand text-white" },
-  upcoming: { text: "Scheduled", cls: "bg-soft/60 text-ink" },
-  ended: { text: "Mark completed", cls: "border border-brand text-brand" },
-  completed: { text: "Completed", cls: "bg-ink text-light" },
-  cancelled: { text: "Cancelled", cls: "border border-line text-muted" },
+const BADGE: Record<MeetingState, { text: string; tone: Tone }> = {
+  live: { text: "Live now", tone: "live" },
+  upcoming: { text: "Scheduled", tone: "info" },
+  ended: { text: "Mark completed", tone: "bad" },
+  completed: { text: "Completed", tone: "ok" },
+  cancelled: { text: "Cancelled", tone: "off" },
 };
 
 type Row = { id: number; title_en: string; type_en: string | null; division_en: string | null; mode: string; status: string; s_ms: string; e_ms: string; invited: number; yes: number; attended: number; has_record: boolean };
@@ -28,6 +29,7 @@ type Row = { id: number; title_en: string; type_en: string | null; division_en: 
 export default async function MeetingsAdmin({ searchParams }: { searchParams: Promise<{ view?: string; deleted?: string }> }) {
   await requireAdmin(["super_admin"]);
   const sp = await searchParams;
+  await closeFinishedMeetings();
   const view = VIEWS.find((v) => v.key === sp.view)?.key ?? "upcoming";
   const db = getDb();
   const where =
@@ -60,7 +62,7 @@ export default async function MeetingsAdmin({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <PageTitle title="Meetings" sub="Schedule meetings, invite people, hold them online and keep the record." action={<LinkButton href="/admin/meetings/new">+ Schedule a meeting</LinkButton>} />
+      <PageTitle title="Meetings" sub="Schedule meetings, invite people, hold them online and keep the record." action={<div className="flex flex-wrap items-center gap-3"><Link href="/admin/meetings/records" className="rounded-full border-2 border-ink px-5 py-2 text-sm font-semibold hover:bg-ink hover:text-white">Meeting records</Link><LinkButton href="/admin/meetings/new">+ Schedule a meeting</LinkButton></div>} />
       {sp.deleted && <Notice>Deleted.</Notice>}
 
       {todays.length > 0 && (
@@ -95,9 +97,9 @@ export default async function MeetingsAdmin({ searchParams }: { searchParams: Pr
         ))}
       </nav>
 
-      <div className="overflow-x-auto border border-line bg-white">
+      <div className="overflow-x-auto rounded-xl border border-line bg-white">
         <table className="w-full text-[0.95rem]">
-          <thead className="border-b border-line bg-paper">
+          <thead className="border-b-2 border-brand bg-white">
             <tr><th className={th}>When</th><th className={th}>Meeting</th><th className={th}>For</th><th className={th}>People</th><th className={th}>Status</th></tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -123,7 +125,7 @@ export default async function MeetingsAdmin({ searchParams }: { searchParams: Pr
                     {r.invited > 0 && <p className="text-muted">{r.yes} coming{state === "completed" || state === "ended" ? ` · ${r.attended} attended` : ""}</p>}
                   </td>
                   <td className={td}>
-                    <span className={`inline-block rounded-full px-3 py-1 text-xs font-bold ${b.cls}`}>{b.text}</span>
+                    <Badge tone={b.tone}>{b.text}</Badge>
                     {state === "completed" && !r.has_record && <p className="mt-1 text-xs text-muted">No minutes yet</p>}
                   </td>
                 </tr>

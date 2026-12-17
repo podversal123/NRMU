@@ -8,7 +8,7 @@ import { requireAdmin } from "@/lib/auth";
 import type { I18n } from "@/lib/i18n";
 import { readI18n } from "@/lib/i18n-form";
 import { deleteBlobs, isOwnBlobUrl } from "@/lib/blob";
-import { fromIst, MODES, reminderOffsets, RSVPS } from "@/lib/meetings";
+import { fromIst, MODES, reminderOffsets } from "@/lib/meetings";
 import { createMeet, deleteMeet, googleMeetConfigured, updateMeet } from "@/lib/google-meet";
 
 const str = (f: FormData, k: string, max = 300) => String(f.get(k) ?? "").trim().slice(0, max);
@@ -110,8 +110,8 @@ export async function saveMeeting(form: FormData) {
     id = row.id;
     await planReminders(id);
   }
-  // a new meeting can have its invitees ticked on the same form
-  const added = idRaw ? 0 : await inviteOfficeBearers(id, form);
+  // a new meeting can have its invitees (office bearers and other people) filled in on the same form
+  const added = idRaw ? 0 : (await inviteOfficeBearers(id, form)) + (await inviteOthers(id, form));
   const meetOk = await syncMeet(id);
   updateTag("meetings");
   redirect(`/admin/meetings/${id}?saved=1${added ? `&added=${added}` : ""}${meetOk ? "" : "&meet=failed"}`);
@@ -135,16 +135,19 @@ export async function saveRecord(form: FormData) {
   const id = Number(form.get("id"));
   if (!id) redirect("/admin/meetings");
   const db = getDb();
-  const [before] = await db.select({ minutesUrl: schema.meetings.minutesUrl }).from(schema.meetings).where(eq(schema.meetings.id, id)).limit(1);
+  const [before] = await db.select({ minutesUrl: schema.meetings.minutesUrl, endsAt: schema.meetings.endsAt }).from(schema.meetings).where(eq(schema.meetings.id, id)).limit(1);
   if (!before) redirect("/admin/meetings");
 
-  const minutesUrl = str(form, "minutes", 600) || null;
-  const status = STATUSES.find((s) => s === str(form, "status", 12)) ?? "scheduled";
+  const minutesUrl = isOwnBlobUrl(str(form, "minutes", 600)) ? str(form, "minutes", 600) : null;
+  const minutesText = str(form, "minutesText", 20000) || null;
+  let status = STATUSES.find((s) => s === str(form, "status", 12)) ?? "scheduled";
+  // minutes for a meeting whose time is over mean it was held, so it is marked completed without a second step
+  if (status === "scheduled" && (minutesUrl || minutesText) && before.endsAt.getTime() < Date.now()) status = "completed";
   await db
     .update(schema.meetings)
     .set({
       minutesUrl,
-      minutesText: str(form, "minutesText", 20000) || null,
+      minutesText,
       resolutionsEn: str(form, "resolutionsEn", 10000) || null,
       resolutionsHi: str(form, "resolutionsHi", 10000) || null,
       i18n: mergeI18n(readI18n(form, { resolutions: 10000 })),
@@ -169,29 +172,44 @@ const cleanMobile = (v: string) => {
   return d.replace(/\D/g, "").length >= 10 ? d.slice(0, 16) : "";
 };
 
-/** One person per line: "Name, mobile, email". Mobile and email are optional. */
-export async function addInvitees(form: FormData) {
-  await guard();
-  const meetingId = Number(form.get("meetingId"));
-  if (!meetingId) redirect("/admin/meetings");
+/**
+ * Adds the people who are not office bearers, entered one per row with separate boxes for the name, the mobile
+ * number and the e-mail (fields "xName", "xMobile", "xEmail"; mobile and e-mail are optional). Anyone already in
+ * the list is left out. Returns how many were added.
+ */
+async function inviteOthers(meetingId: number, form: FormData) {
+  const names = form.getAll("xName");
+  const mobiles = form.getAll("xMobile");
+  const emails = form.getAll("xEmail");
+  if (!names.some((n) => String(n).trim())) return 0;
   const db = getDb();
   const existing = await db.select({ name: schema.meetingInvitees.name, mobile: schema.meetingInvitees.mobile }).from(schema.meetingInvitees).where(eq(schema.meetingInvitees.meetingId, meetingId));
   const seen = new Set(existing.map((e) => (e.mobile ? `m:${cleanMobile(e.mobile)}` : `n:${e.name.toLowerCase()}`)));
 
   const rows: (typeof schema.meetingInvitees.$inferInsert)[] = [];
-  for (const line of String(form.get("people") ?? "").split(/\r?\n/).slice(0, 300)) {
-    const parts = line.split(/[,\t]/).map((p) => p.trim());
-    const name = (parts[0] ?? "").slice(0, 120);
+  for (let i = 0; i < Math.min(names.length, 300); i++) {
+    const name = String(names[i] ?? "").trim().replace(/\s+/g, " ").slice(0, 120);
     if (!name) continue;
-    const mobile = cleanMobile(parts[1] ?? "");
-    const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(parts[2] ?? "") ? parts[2].toLowerCase().slice(0, 160) : null;
-    const key = mobile ? `m:${mobile}` : `n:${name.toLowerCase()}`;
+    const mobile = cleanMobile(String(mobiles[i] ?? "").trim());
+    const mail = String(emails[i] ?? "").trim();
+    const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail) ? mail.toLowerCase().slice(0, 160) : null;
+    // the one meeting link recognises people by their mobile number, so a person without one cannot be added
+    if (!mobile) continue;
+    const key = `m:${mobile}`;
     if (seen.has(key)) continue;
     seen.add(key);
-    rows.push({ meetingId, name, mobile: mobile || null, email });
+    rows.push({ meetingId, name, mobile, email });
   }
   if (rows.length) await db.insert(schema.meetingInvitees).values(rows);
-  redirect(`/admin/meetings/${meetingId}?added=${rows.length}#people`);
+  return rows.length;
+}
+
+export async function addInvitees(form: FormData) {
+  await guard();
+  const meetingId = Number(form.get("meetingId"));
+  if (!meetingId) redirect("/admin/meetings");
+  const added = await inviteOthers(meetingId, form);
+  redirect(`/admin/meetings/${meetingId}?added=${added}#people`);
 }
 
 /** Adds the ticked office bearers to a meeting, leaving out anyone who is already in the list. Returns how many were added. */
@@ -229,28 +247,7 @@ export async function addOfficeBearers(form: FormData) {
   redirect(`/admin/meetings/${meetingId}?added=${added}#people`);
 }
 
-/**
- * Saves the replies and attendance changed on the screen. A row the admin did not touch is left alone, so a page opened
- * before people joined cannot wipe out their "joined" mark.
- */
-export async function saveAttendance(form: FormData) {
-  await guard();
-  const meetingId = Number(form.get("meetingId"));
-  if (!meetingId) redirect("/admin/meetings");
-  const db = getDb();
-  const ids = form.getAll("ids").map(Number).filter(Boolean);
-  for (const id of ids) {
-    const rsvp = one(str(form, `rsvp_${id}`, 10), RSVPS, "pending");
-    const attended = form.get(`attended_${id}`) === "on";
-    if (`${rsvp}|${attended}` === str(form, `was_${id}`, 20)) continue;
-    await db
-      .update(schema.meetingInvitees)
-      .set({ rsvp, attended, joinedAt: attended ? sql`coalesce(${schema.meetingInvitees.joinedAt}, now())` : null })
-      .where(and(eq(schema.meetingInvitees.id, id), eq(schema.meetingInvitees.meetingId, meetingId)));
-  }
-  redirect(`/admin/meetings/${meetingId}?saved=1#people`);
-}
-
+/** Takes people off the list. Their access to this meeting's link ends at once: their own page stops working and the shared link no longer lets their number in. */
 export async function removeInvitees(form: FormData) {
   await guard();
   const meetingId = Number(form.get("meetingId"));
