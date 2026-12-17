@@ -18,7 +18,7 @@ export default async function ReelsAdmin() {
 
   return (
     <>
-      <PageTitle title="Reels" sub="Short railway videos shown on the Reels page of the website. They play from Cloudinary." />
+      <PageTitle title="Reels" />
       {!ready && <Notice kind="err">The video store (Cloudinary) is not set up on this site, so videos cannot be added yet.</Notice>}
       {ready && (
         <Card className="mb-8">
@@ -45,7 +45,7 @@ export default async function ReelsAdmin() {
                   <form action={setReelPublished}>
                     <input type="hidden" name="id" value={r.id} />
                     <input type="hidden" name="published" value={r.published ? "0" : "1"} />
-                    <SubmitButton className="rounded-full border-2 border-ink px-4 py-1.5 text-sm font-semibold hover:bg-ink hover:text-white">{r.published ? "Hide" : "Show"}</SubmitButton>
+                    <SubmitButton className="rounded-full border-2 border-ink px-4 py-2.5 text-sm font-semibold hover:bg-ink hover:text-white">{r.published ? "Hide" : "Show"}</SubmitButton>
                   </form>
                   <form action={removeReel}>
                     <input type="hidden" name="id" value={r.id} />

@@ -14,15 +14,16 @@ export default async function PagesAdmin() {
   return (
     <>
       <PageTitle title="Pages" sub="Committee pages and other long-form content." />
-      <div className="overflow-x-auto rounded-none border border-line bg-white">
+      <div className="overflow-x-auto rounded-xl border border-line bg-white">
         <table className="w-full text-[0.95rem]">
-          <thead className="border-b border-line bg-paper"><tr><th className={th}>Title</th><th className={th}>Address</th><th className={th}>Updated</th></tr></thead>
+          <thead className="border-b-2 border-brand bg-white"><tr><th className={th}>Title</th><th className={`${th} w-2/5`}>Address</th><th className={th}>Updated</th><th className={th}><span className="sr-only">Edit</span></th></tr></thead>
           <tbody className="divide-y divide-line">
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-paper">
                 <td className={td}><Link href={`/admin/pages/${r.id}`} className="font-semibold hover:text-brand">{r.title}</Link></td>
-                <td className={`${td} font-mono text-xs text-muted`}>{r.slug}</td>
-                <td className={`${td} text-sm text-muted`}>{r.updatedAt.toLocaleDateString("en-IN")}</td>
+                <td className={`${td} break-all font-mono text-sm text-muted`}>/{r.slug}</td>
+                <td className={`${td} whitespace-nowrap text-sm text-muted`}>{r.updatedAt.toLocaleDateString("en-IN")}</td>
+                <td className={`${td} text-right`}><Link href={`/admin/pages/${r.id}`} className="inline-block rounded-full border-2 border-ink px-5 py-1.5 text-sm font-semibold hover:bg-ink hover:text-white">Edit</Link></td>
               </tr>
             ))}
           </tbody>

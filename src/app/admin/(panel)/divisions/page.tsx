@@ -2,7 +2,7 @@ import Link from "next/link";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { requireAdmin } from "@/lib/auth";
-import { LinkButton, PageTitle, td, th } from "../../ui";
+import { Badge, LinkButton, PageTitle, td, th } from "../../ui";
 
 // Always depends on the signed-in admin, so it is rendered per request.
 export const instant = false;
@@ -19,9 +19,9 @@ export default async function DivisionsAdmin() {
   return (
     <>
       <PageTitle title="Divisions & branches" action={<LinkButton href="/admin/divisions/new">+ Add division</LinkButton>} />
-      <div className="overflow-x-auto rounded-none border border-line bg-white">
+      <div className="overflow-x-auto rounded-xl border border-line bg-white">
         <table className="w-full text-[0.95rem]">
-          <thead className="border-b border-line bg-paper"><tr><th className={th}>Division</th><th className={th}>Hindi</th><th className={th}>Branches</th><th className={th}>People</th><th className={th}>Status</th></tr></thead>
+          <thead className="border-b-2 border-brand bg-white"><tr><th className={th}>Division</th><th className={th}>Hindi</th><th className={th}>Branches</th><th className={th}>People</th><th className={th}>Status</th></tr></thead>
           <tbody className="divide-y divide-line">
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-paper">
@@ -29,7 +29,7 @@ export default async function DivisionsAdmin() {
                 <td className={td}>{r.name_hi ?? "-"}</td>
                 <td className={td}>{r.branches}</td>
                 <td className={td}>{r.people}</td>
-                <td className={td}>{r.active ? "Visible" : <span className="text-muted">Hidden</span>}</td>
+                <td className={td}><Badge tone={r.active ? "ok" : "off"}>{r.active ? "Visible" : "Hidden"}</Badge></td>
               </tr>
             ))}
           </tbody>

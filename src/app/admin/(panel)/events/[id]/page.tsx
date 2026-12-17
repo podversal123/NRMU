@@ -1,3 +1,4 @@
+import Dropdown from "@/components/Dropdown";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
@@ -49,15 +50,15 @@ export default async function EditEvent({ params, searchParams }: { params: Prom
             fields={[{ name: "title", label: "Title" }, { name: "venue", label: "Venue" }, { name: "description", label: "Details", rows: 3 }]}
             value={ev?.i18n}
           />
-          <UploadField name="agenda" label="Agenda (PDF, Word, JPG or PNG)" kind="document" folder="events" initial={ev?.agendaUrl ? [ev.agendaUrl] : []} />
-          <UploadField name="minutes" label="Minutes (PDF, Word, JPG or PNG), add after the meeting" kind="document" folder="events" initial={ev?.minutesUrl ? [ev.minutesUrl] : []} />
+          <UploadField name="agenda" label="Agenda (PDF, Word, JPG or PNG)" labelClass="sm:min-h-[2.75rem]" kind="document" folder="events" initial={ev?.agendaUrl ? [ev.agendaUrl] : []} />
+          <UploadField name="minutes" label="Minutes (PDF, Word, JPG or PNG), add after the meeting" labelClass="sm:min-h-[2.75rem]" kind="document" folder="events" initial={ev?.minutesUrl ? [ev.minutesUrl] : []} />
         </Card>
         <Card className="space-y-5">
           <Field label="Division" hint="Leave empty for an event of the whole union.">
-            <select name="divisionId" defaultValue={ev?.divisionId ?? ""} className={inputCls}>
+            <Dropdown name="divisionId" defaultValue={ev?.divisionId ?? ""} className={inputCls}>
               <option value="">All divisions</option>
               {divisions.map((d) => <option key={d.id} value={d.id}>{d.nameEn}</option>)}
-            </select>
+            </Dropdown>
           </Field>
           <label className="flex items-center gap-3 text-sm font-semibold"><input type="checkbox" name="published" defaultChecked={ev?.published ?? true} className="h-6 w-6" /> Show on website</label>
           <SubmitButton className="btn-primary w-full px-6 py-3">Save</SubmitButton>

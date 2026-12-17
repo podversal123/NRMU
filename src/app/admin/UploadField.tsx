@@ -45,6 +45,7 @@ export default function UploadField({
   multiple = false,
   folder = "uploads",
   initial = [],
+  labelClass = "",
 }: {
   name: string;
   label: string;
@@ -52,6 +53,8 @@ export default function UploadField({
   multiple?: boolean;
   folder?: string;
   initial?: string[];
+  /** Extra classes for the label, to line this box up with one beside it. */
+  labelClass?: string;
 }) {
   const [urls, setUrls] = useState<string[]>(initial);
   const [progress, setProgress] = useState<{ done: number; total: number; name: string; bytes: number; pct: number } | null>(null);
@@ -111,7 +114,7 @@ export default function UploadField({
 
   return (
     <div>
-      <p className="text-sm font-semibold">{label}</p>
+      <p className={`text-sm font-semibold ${labelClass}`}>{label}</p>
       {urls.map((u) => (
         <input key={u} type="hidden" name={name} value={u} />
       ))}
@@ -127,7 +130,7 @@ export default function UploadField({
           setOver(false);
           if (!busy) onFiles(e.dataTransfer.files);
         }}
-        className={`mt-2 flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed px-4 py-7 text-center transition focus-within:border-ink focus-within:ring-2 focus-within:ring-ink/20 ${busy ? "cursor-wait opacity-70" : ""} ${over ? "border-brand bg-brand/5" : "border-line bg-paper hover:border-ink"}`}
+        className={`mt-2 flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed px-4 py-7 text-center transition focus-within:border-ink ${busy ? "cursor-wait opacity-70" : ""} ${over ? "border-brand bg-brand/5" : "border-line bg-paper hover:border-ink"}`}
       >
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="text-brand">
           <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" />

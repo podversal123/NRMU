@@ -26,7 +26,7 @@ const UNDO_WINDOW_MS = 2 * 60 * 60 * 1000;
 /** Issues short-lived upload tokens, only to signed-in admins. Files go straight from the browser to Blob. */
 export async function POST(request: Request) {
   const admin = await getAdmin();
-  if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!admin || admin.role === "branch_admin") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   let body: HandleUploadBody;
   try {
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
 /** Removes a file the admin has just uploaded and then taken out of the form without saving. */
 export async function DELETE(request: Request) {
   const admin = await getAdmin();
-  if (!admin) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  if (!admin || admin.role === "branch_admin") return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   let url: unknown;
   try {

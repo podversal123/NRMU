@@ -1,3 +1,4 @@
+import Dropdown from "@/components/Dropdown";
 import { EXTRA_LANGUAGES, LANGUAGES, isRtl, type I18n, type Lang } from "@/lib/i18n";
 import { inputCls } from "./ui";
 
@@ -6,13 +7,13 @@ export function LanguagePicker({ value }: { value: Lang }) {
   return (
     <form method="get" className="flex flex-wrap items-center gap-3 text-sm font-semibold">
       <label htmlFor="second-lang">Second column language</label>
-      <select id="second-lang" name="lang" defaultValue={value} className="rounded-lg border-2 border-line bg-white px-3 py-2 text-base focus:border-ink focus:outline-none">
+      <Dropdown id="second-lang" name="lang" defaultValue={value} className="rounded-lg border-2 border-line bg-white px-3 py-2 text-base focus:border-ink focus:outline-none">
         {LANGUAGES.filter((l) => l.code !== "en").map((l) => (
           <option key={l.code} value={l.code}>
             {l.name} · {l.native}
           </option>
         ))}
-      </select>
+      </Dropdown>
       <button className="rounded-full border-2 border-ink px-5 py-2 hover:bg-ink hover:text-white">Show</button>
     </form>
   );

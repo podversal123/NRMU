@@ -1,3 +1,4 @@
+import Dropdown from "@/components/Dropdown";
 import Link from "next/link";
 import { sql } from "drizzle-orm";
 import Icon, { ICON_NAMES } from "@/components/Icon";
@@ -127,16 +128,16 @@ function PostBody({ p, media }: { p: PostRow; media: MediaRow[] }) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-        <Link href={`/admin/members/${p.member_id}`} className="font-semibold text-brand hover:underline">
+        <Link href={`/admin/members/${p.member_id}`} className="font-semibold text-brand [overflow-wrap:anywhere] hover:underline">
           {p.member_name}
         </Link>
         {p.membership_no && <span className="font-mono text-muted">{p.membership_no}</span>}
         {p.division && <span className="text-muted">{p.division}</span>}
-        {p.topic && <span className="rounded-full bg-paper px-2.5 py-0.5 font-semibold">{p.topic}</span>}
+        {p.topic && <span className="rounded-full bg-paper px-2.5 py-0.5 font-semibold [overflow-wrap:anywhere]">{p.topic}</span>}
         {p.anonymous && <span className="rounded-full bg-signal/25 px-2.5 py-0.5 font-semibold">Name hidden in the feed</span>}
         <span className="ml-auto text-muted">{fmt(p.created_at)}</span>
       </div>
-      <p className="mt-3 whitespace-pre-line break-words">{p.body}</p>
+      <p className="mt-3 whitespace-pre-line [overflow-wrap:anywhere]">{p.body}</p>
       {own.length > 0 && (
         <ul className="mt-3 flex flex-wrap gap-2">
           {own.map((m) => (
@@ -167,7 +168,7 @@ async function PostList({ status, self }: { status: "pending" | "approved" | "re
           <PostBody p={p} media={media} />
           {status === "approved" && (
             <p className="mt-3 text-sm">
-              <Link href={`/en/feed/post/${p.id}`} target="_blank" className="font-semibold text-brand hover:underline">
+              <Link href={`/en/feed/post/${p.id}`} target="_blank" className="font-semibold text-brand [overflow-wrap:anywhere] hover:underline">
                 Open in the feed ↗
               </Link>
             </p>
@@ -240,10 +241,10 @@ async function Reports({ self }: { self: string }) {
           <div className="flex flex-wrap items-center gap-3 text-sm">
             <span className="rounded-full bg-brand/10 px-2.5 py-0.5 font-bold text-brand">{what[r.target] ?? r.target}</span>
             <span className="font-semibold">{r.reports} report{r.reports === 1 ? "" : "s"}</span>
-            {r.extra && <span className="text-muted">{r.extra}</span>}
+            {r.extra && <span className="text-muted [overflow-wrap:anywhere]">{r.extra}</span>}
             <span className="ml-auto text-muted">{fmt(r.last_at)}</span>
           </div>
-          <p className="mt-3 line-clamp-4 whitespace-pre-line break-words">{r.preview ?? "(no longer exists)"}</p>
+          <p className="mt-3 line-clamp-4 whitespace-pre-line [overflow-wrap:anywhere]">{r.preview ?? "(no longer exists)"}</p>
           {r.reasons.length > 0 && (
             <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted">
               {r.reasons.slice(0, 5).map((x, i) => (
@@ -295,7 +296,7 @@ async function Comments({ self }: { self: string }) {
         {rows.map((c) => (
           <li key={c.id} className={`px-5 py-4 ${c.status === "hidden" ? "bg-paper/60" : ""}`}>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-              <Link href={`/admin/members/${c.member_id}`} className="font-semibold text-brand hover:underline">
+              <Link href={`/admin/members/${c.member_id}`} className="font-semibold text-brand [overflow-wrap:anywhere] hover:underline">
                 {c.name}
               </Link>
               {c.kind === "suggestion" && <span className="rounded-full bg-signal/25 px-2.5 py-0.5 font-semibold">Suggestion</span>}
@@ -305,7 +306,7 @@ async function Comments({ self }: { self: string }) {
               </Link>
               <span className="ml-auto text-muted">{fmt(c.created_at)}</span>
             </div>
-            <p className="mt-2 whitespace-pre-line break-words">{c.body}</p>
+            <p className="mt-2 whitespace-pre-line [overflow-wrap:anywhere]">{c.body}</p>
             <form action={setCommentStatus} className="mt-2">
               <input type="hidden" name="id" value={c.id} />
               <input type="hidden" name="to" value={c.status === "hidden" ? "visible" : "hidden"} />
@@ -340,13 +341,13 @@ async function Topics() {
           <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-paper text-brand">
             <Icon name={t?.icon ?? "chat"} size={20} />
           </span>
-          <select name="icon" defaultValue={t?.icon ?? "chat"} className={`${inputCls} mt-0`}>
+          <Dropdown name="icon" defaultValue={t?.icon ?? "chat"} className={`${inputCls} mt-0`}>
             {ICON_NAMES.map((n) => (
               <option key={n} value={n}>
                 {n}
               </option>
             ))}
-          </select>
+          </Dropdown>
         </span>
       </Field>
       <div className="flex items-center gap-4 pb-1">

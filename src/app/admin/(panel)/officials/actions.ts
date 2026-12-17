@@ -28,6 +28,14 @@ export async function saveOfficial(form: FormData) {
     if (scope === "central") redirect(`/admin/officials/${idRaw || "new"}?error=required`);
   }
 
+  // a branch belongs to one division: a person cannot be put in another division's branch
+  const branchId = Number(str(form, "branchId", 10)) || null;
+  if (branchId) {
+    const [branch] = await getDb().select({ divisionId: schema.branches.divisionId }).from(schema.branches).where(eq(schema.branches.id, branchId)).limit(1);
+    divisionId ??= branch?.divisionId ?? null;
+    if (!branch || branch.divisionId !== divisionId) redirect(`/admin/officials/${idRaw || "new"}?error=branch`);
+  }
+
   const values = {
     scope,
     divisionId,
@@ -36,7 +44,7 @@ export async function saveOfficial(form: FormData) {
     i18n: readI18n(form, { name: 300 }),
     designationId,
     placeLabel: str(form, "placeLabel") || null,
-    branchId: Number(str(form, "branchId", 10)) || null,
+    branchId,
     addressEn: str(form, "addressEn", 800) || null,
     phone: str(form, "phone", 30) || null,
     photoUrl: str(form, "photo", 600) || null,

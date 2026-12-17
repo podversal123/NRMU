@@ -1,3 +1,4 @@
+import Dropdown from "@/components/Dropdown";
 import { and, desc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
@@ -28,9 +29,9 @@ export default async function RequestsAdmin({ searchParams }: { searchParams: Pr
           <a key={k} href={k ? `?status=${k}` : "?"} className={`rounded-full border-2 px-4 py-2.5 lg:py-1.5 ${(st ?? "") === k ? "border-ink bg-ink text-light" : "border-line hover:border-ink"}`}>{v}</a>
         ))}
       </div>
-      <div className="overflow-x-auto rounded-none border border-line bg-white">
+      <div className="overflow-x-auto rounded-xl border border-line bg-white">
         <table className="w-full text-[0.95rem]">
-          <thead className="border-b border-line bg-paper"><tr><th className={th}>Received</th><th className={th}>Name</th><th className={th}>Contact</th><th className={th}>Division</th><th className={th}>Details</th><th className={th}>Status</th></tr></thead>
+          <thead className="border-b-2 border-brand bg-white"><tr><th className={th}>Received</th><th className={th}>Name</th><th className={th}>Contact</th><th className={th}>Division</th><th className={th}>Details</th><th className={th}>Status</th></tr></thead>
           <tbody className="divide-y divide-line">
             {rows.map(({ r, division }) => (
               <tr key={r.id}>
@@ -42,9 +43,9 @@ export default async function RequestsAdmin({ searchParams }: { searchParams: Pr
                 <td className={td}>
                   <form action={setRequestStatus} className="flex gap-2">
                     <input type="hidden" name="id" value={r.id} />
-                    <select name="status" defaultValue={r.status} className="rounded-lg border-2 border-line bg-white px-2 py-2 text-base lg:py-1 lg:text-sm">
+                    <Dropdown name="status" defaultValue={r.status} className="rounded-lg border-2 border-line bg-white px-2 py-2 text-base lg:py-1 lg:text-sm">
                       <option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option>
-                    </select>
+                    </Dropdown>
                     <button className="rounded-full bg-ink px-3 py-1 text-sm font-semibold text-light hover:bg-brand">Update</button>
                   </form>
                 </td>

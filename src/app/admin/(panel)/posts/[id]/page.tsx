@@ -1,3 +1,4 @@
+import Dropdown from "@/components/Dropdown";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
@@ -51,10 +52,10 @@ export default async function EditPost({ params, searchParams }: { params: Promi
           <Card className="space-y-5">
             <Field label="Date"><input type="date" name="date" defaultValue={post?.publishedAt ?? new Date().toISOString().slice(0, 10)} className={inputCls} /></Field>
             <Field label="Status">
-              <select name="status" defaultValue={post?.status ?? "published"} className={inputCls}>
+              <Dropdown name="status" defaultValue={post?.status ?? "published"} className={inputCls}>
                 <option value="published">Published (visible on website)</option>
                 <option value="draft">Draft (hidden)</option>
-              </select>
+              </Dropdown>
             </Field>
             <div>
               <p className="text-sm font-semibold">Categories</p>

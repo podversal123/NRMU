@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { getDb, schema } from "@/db";
 import { requireAdmin, type AdminSession } from "@/lib/auth";
 import { hashPassword } from "@/lib/hash";
+import { saveAvatar } from "@/lib/avatar";
+import { deleteBlobs } from "@/lib/blob";
 
 const { members } = schema;
 const str = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").trim().slice(0, max);
@@ -44,6 +46,64 @@ export async function bulkMembers(form: FormData) {
   redirect(`${back}${back.includes("?") ? "&" : "?"}done=${intent}`);
 }
 
+const isMobile = (v: string) => /^[6-9]\d{9}$/.test(v);
+const cleanMobile = (v: string) => v.replace(/[\s-]/g, "").replace(/^(\+91|91|0)(?=\d{10}$)/, "");
+const mobileTaken = async (mobile: string, except = 0) => {
+  const [row] = await getDb().select({ id: members.id }).from(members).where(eq(members.mobile, mobile)).limit(1);
+  return Boolean(row && row.id !== except);
+};
+const branchFits = async (branchId: number | null, divisionId: number) => {
+  if (!branchId) return true;
+  const [b] = await getDb().select({ divisionId: schema.branches.divisionId }).from(schema.branches).where(eq(schema.branches.id, branchId)).limit(1);
+  return b?.divisionId === divisionId;
+};
+
+export type AddState = { error?: string; values?: Record<string, string>; added?: { id: number; name: string; mobile: string; temp: string } };
+
+/** The office adds a member directly: active at once, with a temporary password to hand over. */
+export async function createMember(_prev: AddState, form: FormData): Promise<AddState> {
+  const a = await actor();
+  const name = str(form, "name", 120);
+  const mobile = cleanMobile(str(form, "mobile", 20));
+  const email = str(form, "email", 160);
+  const divisionId = a.role === "division_admin" ? a.divisionId : num(form, "divisionId");
+  const branchId = num(form, "branchId");
+  const values = Object.fromEntries(["name", "mobile", "email", "divisionId", "branchId", "departmentId", "designation"].map((k) => [k, str(form, k, 160)]));
+  const fail = (error: string): AddState => ({ error, values });
+
+  if (name.length < 2 || !divisionId) return fail("A name and a division are required.");
+  if (!isMobile(mobile)) return fail("Enter a 10 digit mobile number. The member signs in with it.");
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("That email address does not look right.");
+  if (!(await branchFits(branchId, divisionId))) return fail("The branch must belong to the chosen division.");
+  if (await mobileTaken(mobile)) return fail("A member with this mobile number already exists.");
+  const photo = await saveAvatar(form.get("photo"));
+  if (photo.error) return fail("That photo could not be used. Choose a JPG or PNG picture.");
+
+  const temp = makeTemp();
+  const [row] = await getDb()
+    .insert(members)
+    .values({
+      name,
+      mobile,
+      email: email || null,
+      divisionId,
+      branchId,
+      departmentId: num(form, "departmentId"),
+      designation: str(form, "designation", 120) || null,
+      photoUrl: photo.url ?? null,
+      passwordHash: await hashPassword(temp),
+      mustChangePassword: true,
+      status: "active",
+      approvedBy: a.id,
+      approvedAt: new Date(),
+    })
+    .onConflictDoNothing()
+    .returning({ id: members.id });
+  if (!row) return fail("A member with this mobile number already exists.");
+  await getDb().execute(sql`update members set membership_no = 'NRMU-' || lpad(id::text, 6, '0') where id = ${row.id} and membership_no is null`);
+  return { added: { id: row.id, name, mobile, temp } };
+}
+
 export async function saveMember(form: FormData) {
   const a = await actor();
   const id = Number(form.get("id"));
@@ -55,16 +115,23 @@ export async function saveMember(form: FormData) {
   if (name.length < 2 || !divisionId) redirect(`/admin/members/${id}?error=required`);
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) redirect(`/admin/members/${id}?error=email`);
 
+  const mobile = cleanMobile(str(form, "mobile", 20));
+  if (!isMobile(mobile)) redirect(`/admin/members/${id}?error=mobile`);
   const db = getDb();
-  if (branchId) {
-    const [b] = await db.select({ divisionId: schema.branches.divisionId }).from(schema.branches).where(eq(schema.branches.id, branchId)).limit(1);
-    if (!b || b.divisionId !== divisionId) redirect(`/admin/members/${id}?error=branch`);
-  }
+  const [before] = await db.select({ photoUrl: members.photoUrl }).from(members).where(and(eq(members.id, id), scope(a))).limit(1);
+  if (!before) redirect("/admin/members");
+  if (!(await branchFits(branchId, divisionId))) redirect(`/admin/members/${id}?error=branch`);
+  if (await mobileTaken(mobile, id)) redirect(`/admin/members/${id}?error=taken`);
+  const photo = await saveAvatar(form.get("photo"));
+  if (photo.error) redirect(`/admin/members/${id}?error=photo`);
+  const photoUrl = photo.url ?? (form.get("removePhoto") === "on" ? null : before.photoUrl);
   const valid = str(form, "validUntil", 10);
   await db
     .update(members)
     .set({
       name,
+      mobile,
+      photoUrl,
       email: email || null,
       divisionId,
       branchId,
@@ -73,6 +140,7 @@ export async function saveMember(form: FormData) {
       validUntil: /^\d{4}-\d{2}-\d{2}$/.test(valid) ? valid : null,
     })
     .where(and(eq(members.id, id), scope(a)));
+  if (before.photoUrl && before.photoUrl !== photoUrl) await deleteBlobs([before.photoUrl]);
   redirect(`/admin/members/${id}?saved=1`);
 }
 
@@ -96,10 +164,13 @@ export async function resetMemberPassword(_prev: ResetState, form: FormData): Pr
   return rows.length ? { temp } : { error: "You cannot change this member." };
 }
 
-/** Only a registration that was turned down can be erased (a person's right to have their data removed). */
+/** Erases a member for good, with their posts, comments and photo. Super admin only. */
 export async function deleteMember(form: FormData) {
   await requireAdmin(["super_admin"]);
   const id = Number(form.get("id"));
-  if (id) await getDb().delete(members).where(and(eq(members.id, id), eq(members.status, "rejected")));
-  redirect("/admin/members?status=rejected&done=deleted");
+  if (id) {
+    const [row] = await getDb().delete(members).where(eq(members.id, id)).returning({ photoUrl: members.photoUrl });
+    await deleteBlobs([row?.photoUrl]);
+  }
+  redirect("/admin/members?done=deleted");
 }

@@ -1,3 +1,4 @@
+import Dropdown from "@/components/Dropdown";
 import { asc, desc, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
@@ -10,7 +11,7 @@ import { addPhotos, createAlbum, deleteAlbum, deletePhoto, updateAlbum, updatePh
 // Always depends on the signed-in admin, so it is rendered per request.
 export const instant = false;
 export const metadata = { title: "Photo gallery" };
-const small = "w-full border-2 border-line bg-white px-2.5 py-2.5 text-base focus:border-ink lg:py-1.5 lg:text-sm focus:outline-none";
+const small = "w-full rounded-lg border-2 border-line bg-white px-2.5 py-2.5 text-base focus:border-ink lg:py-1.5 lg:text-sm focus:outline-none";
 
 export default async function GalleryAdmin({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   await requireAdmin(["super_admin", "editor"]);
@@ -25,36 +26,32 @@ export default async function GalleryAdmin({ searchParams }: { searchParams: Pro
   ]);
   const photoCount = new Map((counts.rows as { id: number; n: number }[]).map((r) => [r.id, r.n]));
 
-  const albumSelect = (name: string, value: number | null) => (
-    <select name={name} defaultValue={value ?? ""} className={small} aria-label="Album">
+  const albumSelect = (name: string, value: number | null, cls: string = small) => (
+    <Dropdown name={name} defaultValue={value ?? ""} className={cls} aria-label="Album">
       <option value="">No album</option>
       {albums.map((a) => <option key={a.id} value={a.id}>{a.titleEn}</option>)}
-    </select>
+    </Dropdown>
   );
   const placeFields = (a?: (typeof albums)[number]) => (
     <>
-      <Field label="Division" hint="Leave empty for the whole union.">
-        <select name="divisionId" defaultValue={a?.divisionId ?? ""} className={inputCls}>
+      <Field label="Division">
+        <Dropdown name="divisionId" defaultValue={a?.divisionId ?? ""} className={inputCls}>
           <option value="">Whole union</option>
           {divisions.map((d) => <option key={d.id} value={d.id}>{d.nameEn}</option>)}
-        </select>
+        </Dropdown>
       </Field>
-      <Field label="Branch" hint="Choose a branch only if the album belongs to one branch. Its division is then taken from it.">
-        <select name="branchId" defaultValue={a?.branchId ?? ""} className={inputCls}>
-          <option value="">Not for one branch</option>
-          {divisions.map((d) => (
-            <optgroup key={d.id} label={d.nameEn}>
-              {branches.filter((b) => b.divisionId === d.id).map((b) => <option key={b.id} value={b.id}>{b.nameEn}</option>)}
-            </optgroup>
-          ))}
-        </select>
+      <Field label="Branch">
+        <Dropdown name="branchId" defaultValue={a?.branchId ?? ""} className={inputCls}>
+          <option value="">No branch</option>
+          {divisions.flatMap((d) => branches.filter((b) => b.divisionId === d.id)).map((b) => <option key={b.id} value={b.id}>{b.nameEn}</option>)}
+        </Dropdown>
       </Field>
     </>
   );
 
   return (
     <>
-      <PageTitle title="Photo gallery" sub="Albums of rallies, meetings and programmes, tagged with their division or branch so visitors can filter them. Featured photos appear first on the home page." />
+      <PageTitle title="Photo gallery" />
       {sp.saved && <Notice>Saved. The public website is updated.</Notice>}
       {sp.deleted && <Notice>Photo deleted.</Notice>}
       {sp.albumdeleted && <Notice>Album deleted. Its photos are kept as loose photographs.</Notice>}
@@ -106,7 +103,7 @@ export default async function GalleryAdmin({ searchParams }: { searchParams: Pro
       <Card>
         <form action={addPhotos} className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <div className="lg:col-span-2"><UploadField name="photos" label="Photos (you can select many at once)" kind="image" multiple folder="gallery" /></div>
-          <Field label="Put them in this album"><div>{albumSelect("albumId", null)}</div></Field>
+          <Field label="Put them in this album">{albumSelect("albumId", null, inputCls)}</Field>
           <Field label="Date of event"><input type="date" name="takenOn" className={inputCls} /></Field>
           <Field label="Caption (English)" hint="Applied to all photos selected above. You can edit each one later."><input name="captionEn" className={inputCls} /></Field>
           <Field label="Caption (Hindi)"><input name="captionHi" className={inputCls} /></Field>

@@ -1,3 +1,4 @@
+import Dropdown from "@/components/Dropdown";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
@@ -79,27 +80,27 @@ export default async function EditPoll({ params, searchParams }: { params: Promi
 
         <Card className="space-y-5 self-start">
           <Field label="Status">
-            <select name="status" defaultValue={p?.status ?? "draft"} className={inputCls}>
+            <Dropdown name="status" defaultValue={p?.status ?? "draft"} className={inputCls}>
               <option value="draft">Draft (members cannot see it)</option>
               <option value="open">Open (members can vote)</option>
               <option value="closed">Closed (voting is over)</option>
-            </select>
+            </Dropdown>
           </Field>
           <Field label="Who can vote">
-            <select name="divisionId" defaultValue={p?.divisionId ?? ""} className={inputCls}>
+            <Dropdown name="divisionId" defaultValue={p?.divisionId ?? ""} className={inputCls}>
               <option value="">All members</option>
               {divisions.map((d) => <option key={d.id} value={d.id}>Only {d.nameEn} division</option>)}
-            </select>
+            </Dropdown>
           </Field>
           <Field label="How many answers one member may choose" hint="1 means choose one.">
-            <select name="maxChoices" defaultValue={p?.maxChoices ?? 1} className={inputCls}>
+            <Dropdown name="maxChoices" defaultValue={p?.maxChoices ?? 1} className={inputCls}>
               {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n === 1 ? "One answer" : `Up to ${n} answers`}</option>)}
-            </select>
+            </Dropdown>
           </Field>
           <Field label="When can members see the totals">
-            <select name="showResults" defaultValue={p?.showResults ?? "after_vote"} className={inputCls}>
+            <Dropdown name="showResults" defaultValue={p?.showResults ?? "after_vote"} className={inputCls}>
               {SHOW_RESULTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-            </select>
+            </Dropdown>
           </Field>
           <Field label="Opens at (India time)" hint="Optional."><input type="datetime-local" name="startsAt" defaultValue={toIst(p?.startsAt)} className={inputCls} /></Field>
           <Field label="Closes at (India time)" hint="Optional. The poll closes by itself then."><input type="datetime-local" name="endsAt" defaultValue={toIst(p?.endsAt)} className={inputCls} /></Field>
@@ -111,34 +112,42 @@ export default async function EditPoll({ params, searchParams }: { params: Promi
       {p && (
         <>
           <Card className="mt-8">
-            <h2 className="font-display text-2xl font-bold">Results</h2>
-            <p className="mt-1 text-sm text-muted">{p.voters} {p.voters === 1 ? "member has" : "members have"} voted. Percentages are a share of the members who voted.</p>
-            <ul className="mt-5 space-y-4">
-              {options.map((o) => {
-                const pct = Math.round((o.votes / base) * 100);
-                return (
-                  <li key={o.id}>
-                    <div className="flex items-baseline justify-between gap-4"><span className="font-medium">{o.labelEn}</span><span className="tabular-nums text-muted">{o.votes} · {pct}%</span></div>
-                    <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, pct)}%` }} /></div>
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
-              {state !== "closed" && (
-                <form action={setPollStatus}>
-                  <input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="closed" />
-                  <SubmitButton className="rounded-full border-2 border-ink px-5 py-2.5 text-sm font-semibold hover:bg-ink hover:text-white">Close voting now</SubmitButton>
-                </form>
-              )}
-              {state === "closed" && (
-                <form action={setPollStatus}>
-                  <input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value="open" />
-                  <SubmitButton className="rounded-full border-2 border-ink px-5 py-2.5 text-sm font-semibold hover:bg-ink hover:text-white">Open voting again</SubmitButton>
-                </form>
-              )}
-              {p.status !== "draft" && <Link href={`/en/polls/${p.id}`} target="_blank" className="text-sm font-semibold text-brand underline-offset-2 hover:underline">View on the website</Link>}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-display text-2xl font-bold">Results</h2>
+              <div className="flex flex-wrap items-center gap-3">
+                {p.status !== "draft" && <Link href={`/en/polls/${p.id}`} target="_blank" className="text-sm font-semibold text-brand underline-offset-2 hover:underline">View on the website</Link>}
+                {p.status !== "draft" && (<form action={setPollStatus}>
+                  <input type="hidden" name="id" value={p.id} /><input type="hidden" name="status" value={state === "closed" ? "open" : "closed"} />
+                  <SubmitButton className="rounded-lg border border-ink px-4 py-2 text-sm font-semibold hover:bg-ink hover:text-white">{state === "closed" ? "Open voting again" : "Close voting now"}</SubmitButton>
+                </form>)}
+              </div>
             </div>
+
+            <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="rounded-lg border border-line bg-paper px-4 py-3"><dt className="text-sm text-muted">Status</dt><dd className="mt-0.5 text-lg font-bold capitalize">{state}</dd></div>
+              <div className="rounded-lg border border-line bg-paper px-4 py-3"><dt className="text-sm text-muted">Members voted</dt><dd className="mt-0.5 text-lg font-bold tabular-nums">{p.voters}</dd></div>
+              <div className="rounded-lg border border-line bg-paper px-4 py-3"><dt className="text-sm text-muted">Closes</dt><dd className="mt-0.5 text-lg font-bold">{p.endsAt ? p.endsAt.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : "When you close it"}</dd></div>
+            </dl>
+
+            {p.voters === 0 ? (
+              <div className="mt-5 rounded-lg border border-dashed border-line px-5 py-8 text-center">
+                <p className="font-semibold">No votes yet</p>
+                <p className="mt-1 text-sm text-muted">The totals for each answer will appear here as members vote.</p>
+              </div>
+            ) : (
+              <ul className="mt-6 space-y-5">
+                {options.map((o) => {
+                  const pct = Math.round((o.votes / base) * 100);
+                  return (
+                    <li key={o.id}>
+                      <div className="flex items-baseline justify-between gap-4"><span className="font-semibold">{o.labelEn}</span><span className="tabular-nums text-muted"><b className="text-ink">{o.votes}</b> {o.votes === 1 ? "vote" : "votes"} · {pct}%</span></div>
+                      <div className="mt-2 h-3 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-brand" style={{ width: `${Math.min(100, pct)}%` }} /></div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {p.voters > 0 && <p className="mt-5 text-sm text-muted">Percentages are a share of the members who voted.</p>}
           </Card>
           {p.voters === 0 ? (
             <form action={deletePoll} className="mt-6">

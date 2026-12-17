@@ -1,3 +1,4 @@
+import Dropdown from "@/components/Dropdown";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, asc, eq } from "drizzle-orm";
@@ -34,7 +35,7 @@ export default async function EditOfficial({ params, searchParams }: { params: P
     <>
       <PageTitle title={isNew ? "Add person" : person.nameEn} action={<Link href="/admin/officials" className="inline-block py-2 text-sm font-semibold text-brand">← All people</Link>} />
       {sp.saved && <Notice>Saved. The public website is updated.</Notice>}
-      {sp.error && <Notice kind="err">Name and designation are required.</Notice>}
+      {sp.error && <Notice kind="err">{sp.error === "branch" ? "The branch must belong to the chosen division." : "Name and designation are required."}</Notice>}
       <form action={saveOfficial} className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <input type="hidden" name="id" value={isNew ? "" : id} />
         <Card className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -42,21 +43,21 @@ export default async function EditOfficial({ params, searchParams }: { params: P
           <Field label="Name (Hindi)" hint="Optional"><input name="nameHi" defaultValue={person?.nameHi ?? ""} className={inputCls} /></Field>
           <OtherLanguages className="sm:col-span-2" fields={[{ name: "name", label: "Name" }]} value={person?.i18n} />
           <Field label="Designation" hint="Titles are managed centrally, so spelling stays consistent.">
-            <select name="designationId" required defaultValue={person?.designationId ?? ""} className={inputCls}>
+            <Dropdown name="designationId" required defaultValue={person?.designationId ?? ""} className={inputCls}>
               <option value="" disabled>Select a designation</option>
               {designations.filter((d) => admin.role !== "division_admin" || d.scope !== "central").map((d) => <option key={d.id} value={d.id}>{d.nameEn}</option>)}
-            </select>
+            </Dropdown>
           </Field>
           <Field label="Place of work" hint="Shown next to the designation, e.g. the branch or depot."><input name="placeLabel" defaultValue={person?.placeLabel ?? ""} className={inputCls} /></Field>
           <Field label="Branch" hint="Optional. Link to a branch of the division.">
-            <select name="branchId" defaultValue={person?.branchId ?? ""} className={inputCls}>
+            <Dropdown name="branchId" defaultValue={person?.branchId ?? ""} className={inputCls}>
               <option value="">None</option>
               {divisions.map((d) => (
                 <optgroup key={d.id} label={d.nameEn}>
                   {branches.filter((b) => b.divisionId === d.id).map((b) => <option key={b.id} value={b.id}>{b.nameEn}</option>)}
                 </optgroup>
               ))}
-            </select>
+            </Dropdown>
           </Field>
           <Field label="Address" className="sm:col-span-2"><textarea name="addressEn" rows={3} defaultValue={person?.addressEn ?? ""} className={inputCls} /></Field>
           <Field label="Phone"><input name="phone" defaultValue={person?.phone ?? ""} className={inputCls} /></Field>
@@ -65,10 +66,10 @@ export default async function EditOfficial({ params, searchParams }: { params: P
         <Card className="space-y-5">
           {admin.role !== "division_admin" && (
             <Field label="Division" hint="Leave empty for central office bearers.">
-              <select name="divisionId" defaultValue={person?.divisionId ?? ""} className={inputCls}>
+              <Dropdown name="divisionId" defaultValue={person?.divisionId ?? ""} className={inputCls}>
                 <option value="">None</option>
                 {divisions.map((d) => <option key={d.id} value={d.id}>{d.nameEn}</option>)}
-              </select>
+              </Dropdown>
             </Field>
           )}
           <Field label="Display order" hint="Smaller numbers show first."><input type="number" name="sort" defaultValue={person?.sort ?? 0} className={inputCls} /></Field>

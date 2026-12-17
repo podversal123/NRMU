@@ -1,8 +1,9 @@
+import Dropdown from "@/components/Dropdown";
 import Link from "next/link";
 import { and, desc, eq, ilike, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
-import { Notice, PageTitle, LinkButton, inputCls, td, th } from "../../ui";
+import { Badge, filterBtn, filterSelectCls, Notice, PageTitle, LinkButton, SearchField, toolbarCls, td, th } from "../../ui";
 
 // Always depends on the signed-in admin, so it is rendered per request.
 export const instant = false;
@@ -30,34 +31,37 @@ export default async function PostsAdmin({ searchParams }: { searchParams: Promi
     <>
       <PageTitle title="Orders & news" sub={`${n.toLocaleString("en-IN")} items`} action={<LinkButton href="/admin/posts/new">+ Add new</LinkButton>} />
       {sp.deleted && <Notice>Deleted.</Notice>}
-      <form className="mb-5 flex flex-wrap gap-3">
-        <input name="q" defaultValue={q} placeholder="Search by title" className={`${inputCls} mt-0 max-w-sm`} />
-        <select name="status" defaultValue={status ?? ""} className={`${inputCls} mt-0 w-auto`}>
-          <option value="">All</option>
+      <div className="overflow-hidden rounded-xl border border-line bg-white">
+      <form className={toolbarCls}>
+        <SearchField name="q" defaultValue={q} placeholder="Search by title" />
+        <Dropdown name="status" defaultValue={status ?? ""} aria-label="Status" className={filterSelectCls}>
+          <option value="">All statuses</option>
           <option value="published">Published</option>
           <option value="draft">Drafts</option>
-        </select>
-        <button className="rounded-full border-2 border-ink px-5 py-2.5 font-semibold hover:bg-ink hover:text-white">Filter</button>
+        </Dropdown>
+        <button className={filterBtn}>Filter</button>
+        {(q || status) && <Link href="/admin/posts" className="px-2 py-3 text-sm font-semibold text-brand">Clear</Link>}
       </form>
-      <div className="overflow-x-auto rounded-none border border-line bg-white">
+      <div className="overflow-x-auto">
         <table className="w-full text-[0.95rem]">
-          <thead className="border-b border-line bg-paper">
-            <tr><th className={th}>Date</th><th className={th}>Title</th><th className={th}>Files</th><th className={th}>Status</th></tr>
+          <thead className="border-b-2 border-brand bg-white">
+            <tr><th className={th}>Date</th><th className={th}>Title</th><th className={`${th} hidden sm:table-cell`}>Files</th><th className={`${th} hidden sm:table-cell`}>Status</th></tr>
           </thead>
           <tbody className="divide-y divide-line">
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-paper">
                 <td className={`${td} whitespace-nowrap font-mono text-xs`}>{r.date}</td>
-                <td className={td}><Link href={`/admin/posts/${r.id}`} className="font-semibold hover:text-brand">{r.title}</Link></td>
-                <td className={td}>{Number(r.files) || "-"}</td>
-                <td className={td}>
-                  <span className={`rounded px-2 py-0.5 text-xs font-bold uppercase ${r.status === "published" ? "bg-ink text-signal" : "bg-soft text-ink"}`}>{r.status}</span>
+                <td className={td}><Link href={`/admin/posts/${r.id}`} className="font-semibold hover:text-brand">{r.title}</Link><div className="mt-2 sm:hidden"><Badge tone={r.status === "published" ? "ok" : "wait"}>{r.status === "published" ? "Published" : "Draft"}</Badge></div></td>
+                <td className={`${td} hidden sm:table-cell`}>{Number(r.files) || "-"}</td>
+                <td className={`${td} hidden sm:table-cell`}>
+                  <Badge tone={r.status === "published" ? "ok" : "wait"}>{r.status === "published" ? "Published" : "Draft"}</Badge>
                 </td>
               </tr>
             ))}
             {rows.length === 0 && <tr><td colSpan={4} className="px-4 py-10 text-center text-muted">Nothing found.</td></tr>}
           </tbody>
         </table>
+      </div>
       </div>
       {pages > 1 && (
         <div className="mt-5 flex items-center justify-between text-sm">

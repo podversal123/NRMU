@@ -1,3 +1,4 @@
+import Dropdown from "@/components/Dropdown";
 import Link from "next/link";
 import { asc } from "drizzle-orm";
 import { getDb, schema } from "@/db";
@@ -36,10 +37,10 @@ export default async function WingsAdmin({ searchParams }: { searchParams: Promi
       <Field label="Post (Hindi)"><input name="designationHi" defaultValue={r?.designationHi ?? ""} className={inputCls} /></Field>
       <OtherLanguages className="lg:col-span-2" fields={[{ name: "name", label: "Name" }, { name: "designation", label: "Post" }]} value={r?.i18n} />
       <Field label="Division" hint="Leave on Central for a member of the central committee.">
-        <select name="divisionId" defaultValue={r?.divisionId ?? ""} className={inputCls}>
+        <Dropdown name="divisionId" defaultValue={r?.divisionId ?? ""} className={inputCls}>
           <option value="">Central</option>
           {divisions.map((d) => <option key={d.id} value={d.id}>{d.nameEn}</option>)}
-        </select>
+        </Dropdown>
       </Field>
       <Field label="Branch" hint="Only for a branch-level member; shown after the post."><input name="branchName" defaultValue={r?.branchName ?? ""} className={inputCls} /></Field>
       <Field label="Mobile"><input name="phone" inputMode="tel" defaultValue={r?.phone ?? ""} className={inputCls} /></Field>

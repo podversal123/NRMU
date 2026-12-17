@@ -1,8 +1,9 @@
+import Dropdown from "@/components/Dropdown";
 import Link from "next/link";
 import { and, asc, eq, ilike } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
-import { LinkButton, Notice, PageTitle, inputCls, td, th } from "../../ui";
+import { Badge, filterBtn, filterSelectCls, LinkButton, Notice, PageTitle, SearchField, toolbarCls, td, th } from "../../ui";
 
 // Always depends on the signed-in admin, so it is rendered per request.
 export const instant = false;
@@ -40,17 +41,19 @@ export default async function OfficialsAdmin({ searchParams }: { searchParams: P
     <>
       <PageTitle title="Office bearers" sub={`${rows.length} people`} action={<LinkButton href="/admin/officials/new">+ Add person</LinkButton>} />
       {sp.deleted && <Notice>Deleted.</Notice>}
-      <form className="mb-5 flex flex-wrap gap-3">
-        <input name="q" defaultValue={q} placeholder="Search by name" className={`${inputCls} mt-0 max-w-sm`} />
-        <select name="scope" defaultValue={scope ?? ""} className={`${inputCls} mt-0 w-auto`}>
+      <div className="overflow-hidden rounded-xl border border-line bg-white">
+      <form className={toolbarCls}>
+        <SearchField name="q" defaultValue={q} placeholder="Search by name" />
+        <Dropdown name="scope" defaultValue={scope ?? ""} aria-label="Role" className={filterSelectCls}>
           <option value="">All roles</option>
           {Object.entries(SCOPE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
-        <button className="rounded-full border-2 border-ink px-5 py-2.5 font-semibold hover:bg-ink hover:text-white">Filter</button>
+        </Dropdown>
+        <button className={filterBtn}>Filter</button>
+        {(q || scope) && <Link href="/admin/officials" className="px-2 py-3 text-sm font-semibold text-brand">Clear</Link>}
       </form>
-      <div className="overflow-x-auto rounded-none border border-line bg-white">
+      <div className="overflow-x-auto">
         <table className="w-full text-[0.95rem]">
-          <thead className="border-b border-line bg-paper"><tr><th className={th}>Name</th><th className={th}>Designation</th><th className={th}>Role</th><th className={th}>Division</th><th className={th}>Status</th></tr></thead>
+          <thead className="border-b-2 border-brand bg-white"><tr><th className={th}>Name</th><th className={th}>Designation</th><th className={th}>Role</th><th className={th}>Division</th><th className={th}>Status</th></tr></thead>
           <tbody className="divide-y divide-line">
             {rows.map((r) => (
               <tr key={r.id} className="hover:bg-paper">
@@ -58,12 +61,13 @@ export default async function OfficialsAdmin({ searchParams }: { searchParams: P
                 <td className={td}>{r.designation}</td>
                 <td className={td}>{SCOPE_LABEL[r.scope] ?? r.scope}</td>
                 <td className={td}>{r.division ?? "-"}</td>
-                <td className={td}>{r.active ? "Active" : <span className="text-muted">Hidden</span>}</td>
+                <td className={td}><Badge tone={r.active ? "ok" : "off"}>{r.active ? "Active" : "Hidden"}</Badge></td>
               </tr>
             ))}
             {rows.length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-muted">Nobody found.</td></tr>}
           </tbody>
         </table>
+      </div>
       </div>
     </>
   );

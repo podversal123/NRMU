@@ -41,7 +41,7 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   }
 
   await db.update(schema.adminUsers).set({ failedAttempts: 0, lockedUntil: null, lastLoginAt: new Date() }).where(eq(schema.adminUsers.id, u.id));
-  await startSession(u.id);
+  await startSession(u.id, form.get("remember") === "on");
   redirect("/admin");
 }
 

@@ -1,3 +1,4 @@
+import Dropdown from "@/components/Dropdown";
 import { asc } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
@@ -43,7 +44,7 @@ export default async function NavigationAdmin({ searchParams }: { searchParams: 
         <form action={saveNav} className="mt-5 space-y-3">
           <input type="hidden" name="lang2" value={lang2} />
           <input type="hidden" name="navIds" value={nav.map((n) => n.id).join(",")} />
-          <div className="hidden grid-cols-[5.5rem_1fr_1fr_9rem_4.5rem_4rem_4rem] gap-2 text-xs font-bold uppercase tracking-wider text-muted lg:grid">
+          <div className="hidden grid-cols-[5rem_1fr_1fr_9rem_8rem_4rem_4rem_4rem] gap-2 border-b-2 border-brand pb-2 text-sm font-bold text-ink lg:grid">
             <span>Where</span><span>English</span><span>{second.native}</span><span>Path</span><span>Under</span><span>Order</span><span>Show</span><span>Delete</span>
           </div>
           {nav.map((n) => (
@@ -52,24 +53,24 @@ export default async function NavigationAdmin({ searchParams }: { searchParams: 
               <input name={`nav_labelEn_${n.id}`} defaultValue={n.labelEn} className={small} aria-label="English label" />
               <input name={`nav_label2_${n.id}`} defaultValue={label2(n)} lang={lang2} className={small} aria-label={`${second.name} label`} />
               <input name={`nav_href_${n.id}`} defaultValue={n.href} className={small} aria-label="Path" />
-              <select name={`nav_parent_${n.id}`} defaultValue={n.parentId ?? ""} className={small} aria-label="Dropdown of">
+              <Dropdown name={`nav_parent_${n.id}`} defaultValue={n.parentId ?? ""} className={small} aria-label="Dropdown of">
                 <option value="">Top level</option>
                 {parents.filter((p) => p.id !== n.id).map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-              </select>
+              </Dropdown>
               <input type="number" name={`nav_sort_${n.id}`} defaultValue={n.sort} className={small} aria-label="Order" />
               <input type="checkbox" name={`nav_active_${n.id}`} defaultChecked={n.active} className="h-6 w-6" aria-label="Show" />
               <input type="checkbox" name={`nav_delete_${n.id}`} className="h-6 w-6" aria-label="Delete" />
             </div>
           ))}
           <div className="grid grid-cols-1 items-center gap-2 rounded-lg bg-paper p-3 lg:grid-cols-[5rem_1fr_1fr_9rem_8rem_4rem]">
-            <select name="nav_area_new" className={small}><option value="header">header</option><option value="footer">footer</option><option value="links">links</option><option value="policy">policy</option><option value="quick">quick</option></select>
+            <Dropdown name="nav_area_new" className={small}><option value="header">header</option><option value="footer">footer</option><option value="links">links</option><option value="policy">policy</option><option value="quick">quick</option></Dropdown>
             <input name="nav_labelEn_new" placeholder="New link (English)" className={small} />
             <input name="nav_label2_new" placeholder={second.native} lang={lang2} className={small} />
             <input name="nav_href_new" placeholder="/path or https://…" className={small} />
-            <select name="nav_parent_new" className={small} aria-label="Dropdown of">
+            <Dropdown name="nav_parent_new" className={small} aria-label="Dropdown of">
               <option value="">Top level</option>
               {parents.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-            </select>
+            </Dropdown>
             <input type="number" name="nav_sort_new" placeholder="Order" className={small} />
             <span className="text-xs text-muted">← add a new link</span>
           </div>
