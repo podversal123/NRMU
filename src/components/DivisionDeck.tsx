@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import type { BoardItem } from "./DivisionBoard";
 import { DEVANAGARI, PHOTOS, StationDrawing } from "./DivisionCards";
@@ -11,12 +13,13 @@ const SHOWN = 3; // cards peeking out behind the top one
 const FLING = 90; // pixels a card has to be dragged before it flies off
 
 /**
- * Home page divisions as a deck of cards. The top card can be dragged sideways (or clicked) to send it to the back,
- * the next and previous buttons and the arrow keys step through the deck, and the list of names beside it jumps
- * straight to a division.
+ * Home page divisions as a deck of cards. A click on the top card opens that division's page; dragging it sideways
+ * sends it to the back, the next and previous buttons and the arrow keys step through the deck, and the list of names
+ * beside it jumps straight to a division.
  */
 export default function DivisionDeck({ items, labels }: { items: BoardItem[]; labels: Labels }) {
   const n = items.length;
+  const router = useRouter();
   const [active, setActive] = useState(0);
   const [leaving, setLeaving] = useState<{ index: number; dir: number; pulled: boolean } | null>(null);
   const [drag, setDrag] = useState(0);
@@ -40,7 +43,7 @@ export default function DivisionDeck({ items, labels }: { items: BoardItem[]; la
   const step = (by: number) => go(active + by, by > 0 ? -1 : 1);
 
   const onDown = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest("a")) return;
+    if (e.button !== 0 || (e.target as HTMLElement).closest("a")) return;
     press.current = { x: e.clientX, id: e.pointerId, moved: false };
   };
   const onMove = (e: React.PointerEvent) => {
@@ -53,11 +56,17 @@ export default function DivisionDeck({ items, labels }: { items: BoardItem[]; la
     }
     if (p.moved) setDrag(dx);
   };
-  const onUp = () => {
+  const onUp = (e: React.PointerEvent) => {
     const p = press.current;
     press.current = null;
     if (!p) return;
-    if (!p.moved) return step(1); // a plain click sends the card to the back
+    if (!p.moved) {
+      // a plain click opens the division; with Ctrl or Cmd, in a new tab
+      const { href } = items[active];
+      if (e.ctrlKey || e.metaKey) window.open(href, "_blank", "noopener");
+      else router.push(href);
+      return;
+    }
     if (Math.abs(drag) > FLING) go(active + 1, Math.sign(drag), true);
     else setDrag(0);
   };
@@ -99,7 +108,7 @@ export default function DivisionDeck({ items, labels }: { items: BoardItem[]; la
             return (
               <article
                 key={d.href}
-                className={`deck-card ${isLeaving && leaving.pulled ? "deck-fling" : ""} ${k === 0 ? "cursor-grab active:cursor-grabbing" : "pointer-events-none"}`}
+                className={`deck-card ${isLeaving && leaving.pulled ? "deck-fling" : ""} ${k === 0 ? "cursor-pointer" : "pointer-events-none"}`}
                 style={style}
                 aria-hidden={k !== 0}
                 inert={k !== 0}
@@ -117,10 +126,11 @@ export default function DivisionDeck({ items, labels }: { items: BoardItem[]; la
                     )}
                   </div>
                   <div className="absolute inset-x-0 bottom-0 z-10 flex translate-y-1/2 justify-center px-4">
-                    <div className="min-w-[46%] rounded-[3px] border-2 border-brand-deep bg-[#f6c90e] px-6 py-1.5 text-center text-brand-deep shadow-[0_8px_16px_-10px_rgba(111,26,23,0.8)]">
+                    {/* the name board is a real link, for the keyboard and screen readers */}
+                    <Link href={d.href} draggable={false} className="block min-w-[46%] rounded-[3px] border-2 border-brand-deep bg-[#f6c90e] px-6 py-1.5 text-center text-brand-deep shadow-[0_8px_16px_-10px_rgba(111,26,23,0.8)]">
                       {hindi && <p className="text-[1.5rem] font-bold leading-tight">{hindi}</p>}
                       {english && <h3 className="text-[0.8rem] font-bold uppercase leading-tight tracking-[0.12em]">{english}</h3>}
-                    </div>
+                    </Link>
                   </div>
                 </div>
                 {/* details: the president and the secretary side by side, then the branch and branch secretary counts */}

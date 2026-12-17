@@ -8,6 +8,8 @@ import { getDb, schema } from "@/db";
 import { endMemberSession, getMember, hashPassword, startMemberSession, verifyPassword } from "@/lib/member-auth";
 import { isLang, type Dict } from "@/lib/i18n";
 import { clientKey, tooMany } from "@/lib/rate-limit";
+import { saveAvatar } from "@/lib/avatar";
+import { deleteBlobs } from "@/lib/blob";
 
 export type LoginState = { error?: keyof Dict; mobile?: string };
 export type PasswordState = { error?: keyof Dict; done?: boolean };
@@ -83,7 +85,7 @@ export async function changePassword(_prev: PasswordState, form: FormData): Prom
 
 export type ProfileState = { error?: keyof Dict; done?: boolean };
 
-/** A member corrects their own name, email and designation. Mobile (the login), division and branch stay with the office. */
+/** A member changes their own photo, name, email, department and designation. Mobile (the login), division and branch stay with the office. */
 export async function updateProfile(_prev: ProfileState, form: FormData): Promise<ProfileState> {
   const m = await getMember();
   if (!m) redirect(`/${langOf(form)}/member/login`);
@@ -93,7 +95,16 @@ export async function updateProfile(_prev: ProfileState, form: FormData): Promis
   if (await tooMany("mprofile", String(m.id), 20, 3600)) return { error: "errLimit" };
   if (name.length < 2) return { error: "errName" };
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "errEmail" };
-  await getDb().update(schema.members).set({ name, email: email || null, designation: designation || null }).where(eq(schema.members.id, m.id));
+  const departmentId = Number(clean(form.get("department"), 10)) || null;
+  const [department] = departmentId ? await getDb().select({ id: schema.departments.id }).from(schema.departments).where(eq(schema.departments.id, departmentId)).limit(1) : [];
+  const photo = await saveAvatar(form.get("photo"));
+  if (photo.error) return { error: "errGeneric" };
+  const photoUrl = photo.url ?? (form.get("removePhoto") === "on" ? null : m.photoUrl);
+  await getDb()
+    .update(schema.members)
+    .set({ name, email: email || null, designation: designation || null, departmentId: department?.id ?? m.departmentId, photoUrl })
+    .where(eq(schema.members.id, m.id));
+  if (m.photoUrl && m.photoUrl !== photoUrl) await deleteBlobs([m.photoUrl]);
   refresh();
   return { done: true };
 }

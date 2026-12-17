@@ -1,14 +1,15 @@
-import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import PageHero from "@/components/PageHero";
 import { getDb, schema } from "@/db";
 import { intlLocale, isLang } from "@/lib/i18n";
-import { meetingState } from "@/lib/meetings";
+import { meetCookie, meetingState } from "@/lib/meetings";
 import { getUi, pick } from "@/lib/queries";
 import { videoConfigured } from "@/lib/agora";
-import { answerInvitation } from "../actions";
+import { answerInvitation, enterMeeting } from "../actions";
 import LocalTime from "./LocalTime";
 
 // A private page for one person: it depends on the link and the clock, so it is rendered per request.
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   return { title: (await getUi(lang)).mInvite, robots: { index: false, follow: false }, referrer: "no-referrer" };
 }
 
-export default function InvitationPage({ params, searchParams }: { params: Promise<{ lang: string; token: string }>; searchParams: Promise<{ saved?: string }> }) {
+export default function InvitationPage({ params, searchParams }: { params: Promise<{ lang: string; token: string }>; searchParams: Promise<{ saved?: string; e?: string }> }) {
   return (
     <Suspense fallback={<div className="mx-auto max-w-3xl px-5 py-20" aria-busy="true" />}>
       <Invitation params={params} searchParams={searchParams} />
@@ -31,7 +32,7 @@ export default function InvitationPage({ params, searchParams }: { params: Promi
   );
 }
 
-async function Invitation({ params, searchParams }: { params: Promise<{ lang: string; token: string }>; searchParams: Promise<{ saved?: string }> }) {
+async function Invitation({ params, searchParams }: { params: Promise<{ lang: string; token: string }>; searchParams: Promise<{ saved?: string; e?: string }> }) {
   const { lang, token } = await params;
   if (!isLang(lang)) notFound();
   const sp = await searchParams;
@@ -47,6 +48,41 @@ async function Invitation({ params, searchParams }: { params: Promise<{ lang: st
         .where(eq(schema.meetingInvitees.joinToken, token))
         .limit(1)
     : [];
+
+  // The one link sent to everybody: ask for the mobile number it was sent to (or go straight on if this browser already did).
+  if (!row && TOKEN.test(token)) {
+    const [meeting] = await getDb().select().from(schema.meetings).where(eq(schema.meetings.shareToken, token)).limit(1);
+    if (meeting) {
+      const mine = (await cookies()).get(meetCookie(meeting.id))?.value;
+      if (mine && TOKEN.test(mine)) {
+        const [still] = await getDb()
+          .select({ id: schema.meetingInvitees.id })
+          .from(schema.meetingInvitees)
+          .where(and(eq(schema.meetingInvitees.joinToken, mine), eq(schema.meetingInvitees.meetingId, meeting.id)))
+          .limit(1);
+        if (still) redirect(`/${lang}/meet/${mine}`);
+      }
+      const hi = lang === "hi";
+      const error = { number: hi ? "पूरा 10 अंकों का मोबाइल नंबर डालें।" : "Enter the full 10-digit mobile number.", no: hi ? "यह नंबर इस बैठक की निमंत्रण सूची में नहीं है।" : "This number is not on the invitation list for this meeting.", busy: hi ? "बहुत अधिक प्रयास हुए। कुछ मिनट बाद फिर कोशिश करें।" : "Too many tries. Please try again in a few minutes." }[sp.e ?? ""];
+      return (
+        <>
+          <PageHero lang={lang} title={ui.mInvite} sub={pick(lang, meeting.titleEn, meeting.titleHi, meeting.i18n?.title)} crumbs={crumbs} />
+          <div className="mx-auto max-w-xl px-5 py-12 sm:px-8">
+            <form action={enterMeeting} className="space-y-5 border border-line bg-white p-6 sm:p-8">
+              <input type="hidden" name="token" value={token} />
+              <input type="hidden" name="lang" value={lang} />
+              <label className="block text-lg font-medium">
+                {hi ? "जिस मोबाइल नंबर पर निमंत्रण आया, वह नंबर डालें" : "Enter the mobile number this invitation was sent to"}
+                <input name="mobile" type="tel" inputMode="tel" required autoComplete="tel" maxLength={20} placeholder="9876543210" className="mt-3 w-full rounded-md border border-line bg-white px-4 py-3 text-lg focus:border-brand focus:outline-none" />
+              </label>
+              {error && <p role="alert" className="border-2 border-brand bg-white px-4 py-3 font-semibold text-brand-deep">{error}</p>}
+              <button type="submit" className="btn-primary flex min-h-14 w-full items-center justify-center text-lg">{hi ? "आगे बढ़ें" : "Continue"}</button>
+            </form>
+          </div>
+        </>
+      );
+    }
+  }
 
   if (!row) {
     return (

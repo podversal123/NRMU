@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import Photo from "@/components/Photo";
 import { notFound } from "next/navigation";
-import { GrievanceEnvelope, MemberPocket, TrackTrain } from "@/components/CtaProps";
+import { TrackTrain } from "@/components/CtaProps";
 import DivisionList from "@/components/DivisionList";
 import WallStrip from "@/components/feed/WallStrip";
 import Icon from "@/components/Icon";
@@ -95,7 +95,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <section className="bg-white">
         <h1 className="sr-only">{t("org.name")}</h1>
         <Image
-          src="/banners/leaders-banner-shiva.png"
+          src="/banners/leaders-banner-nr.png"
           alt={leaders.map((l) => `${pick(lang, l.nameEn, l.nameHi, l.i18n?.name)}, ${pick(lang, l.designationEn, l.designationHi, l.designationI18n?.name)}`).join("; ")}
           width={2061}
           height={763}
@@ -255,20 +255,19 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       )}
 
       {/* GRIEVANCE | JOIN: the only place on the page that asks the visitor to act */}
-      {/* Each card is clickable as a whole (a hidden link covers it); the envelope and the ticket button sit above it.
+      {/* Each card is clickable as a whole (a hidden link covers it); the ticket button sits above it.
           Tracking a grievance is linked from the grievance page itself.
-          Flat colours and a hairline inner frame, like the membership card; the envelope and the pocket are the pictures. */}
+          Flat colours and a hairline inner frame, like the membership card. */}
       <section className="bg-paper py-16 lg:py-24">
         <div className={`${wrap} grid gap-6 md:grid-cols-2`}>
           <div className="act-card group relative isolate flex flex-col rounded-md border border-white/10 bg-ink px-7 pb-16 pt-9 text-light sm:px-10 sm:pt-11">
-            {/* frame, rails and train, clipped to the card; the card itself lets the letter rise out over its top edge */}
+            {/* frame, rails and train, clipped to the card; the card itself is not clipped */}
             <span aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-md">
               <span className="absolute inset-2.5 rounded-[3px] border border-signal/20" />
               <span className="act-rails absolute inset-x-0 bottom-0 h-3" />
               <TrackTrain kind="steam" />
             </span>
-            <GrievanceEnvelope href={`/${lang}/grievance`} title={t("grievance.title")} short={t("org.short")} />
-            <h2 className="pr-40 text-[2rem] font-bold leading-[1.08] tracking-[-0.01em] text-balance text-white sm:pr-44 sm:text-[2.5rem]">
+            <h2 className="text-[2rem] font-bold leading-[1.08] tracking-[-0.01em] text-balance text-white sm:text-[2.5rem]">
               {t("home.grievance_title")}
             </h2>
             <p className="mt-4 max-w-[44ch] leading-relaxed text-light/75 sm:text-lg">{t("home.grievance_text")}</p>
@@ -290,8 +289,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
               <span className="act-rails absolute inset-x-0 bottom-0 h-3" />
               <TrackTrain kind="electric" />
             </span>
-            <MemberPocket short={t("org.short")} name={t("org.name")} cardTitle={ui.memCardTitle} city={t("org.city")} />
-            <h2 className="pr-40 text-[2rem] font-bold leading-[1.08] tracking-[-0.01em] text-balance text-white sm:pr-44 sm:text-[2.5rem]">
+            <h2 className="text-[2rem] font-bold leading-[1.08] tracking-[-0.01em] text-balance text-white sm:text-[2.5rem]">
               {t("home.join_title")}
             </h2>
             <p className="mt-4 max-w-[44ch] leading-relaxed text-light/80 sm:text-lg">{t("home.join_text")}</p>

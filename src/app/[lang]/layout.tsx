@@ -19,6 +19,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import "../globals.css";
 import Header from "@/components/Header";
+import ScrollTop from "@/components/ScrollTop";
 import { TEXT_SIZES } from "@/lib/text-size";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
@@ -98,6 +99,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       lang={lang}
       dir={isRtl(lang) ? "rtl" : "ltr"}
       suppressHydrationWarning
+      data-scroll-behavior="smooth"
       className={`${roboto.variable} ${notoDevanagari.variable} ${scripts.map((f) => f.variable).join(" ")} ${mono.variable} antialiased`}
     >
       <body className="flex min-h-screen flex-col">
@@ -141,6 +143,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
             memberLogin: t.memHeaderLogin,
           }}
         />
+        </Suspense>
+        <Suspense>
+          <ScrollTop />
         </Suspense>
         <main id="main" className="flex-1">
           {children}

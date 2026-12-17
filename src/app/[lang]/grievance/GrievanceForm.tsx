@@ -7,6 +7,7 @@ import MobileInput, { mobileDigits } from "@/components/MobileInput";
 import Select from "@/components/Select";
 import { useActionState, useState } from "react";
 import { submitGrievance, type SubmitState } from "./actions";
+import GrievanceHelp from "./GrievanceHelp";
 import type { Dict } from "@/lib/i18n";
 
 const field = "w-full rounded-md border border-line bg-white px-4 py-3 text-base field-bare transition-colors focus:border-brand focus:outline-none";
@@ -19,11 +20,13 @@ export default function GrievanceForm({
   lang,
   ui,
   divisions,
+  branches,
   types,
 }: {
   lang: string;
   ui: Dict;
   divisions: { id: number; name: string }[];
+  branches: { id: number; divisionId: number; name: string }[];
   types: { id: number; name: string }[];
 }) {
   const [state, action, pending] = useActionState<SubmitState, FormData>(submitGrievance, {});
@@ -50,13 +53,14 @@ export default function GrievanceForm({
     );
   }
 
-  return <FormBody key={formKey} lang={lang} ui={ui} divisions={divisions} types={types} state={state} action={action} pending={pending} />;
+  return <FormBody key={formKey} lang={lang} ui={ui} divisions={divisions} branches={branches} types={types} state={state} action={action} pending={pending} />;
 }
 
 function FormBody({
   lang,
   ui,
   divisions,
+  branches,
   types,
   state,
   action,
@@ -65,6 +69,7 @@ function FormBody({
   lang: string;
   ui: Dict;
   divisions: { id: number; name: string }[];
+  branches: { id: number; divisionId: number; name: string }[];
   types: { id: number; name: string }[];
   state: SubmitState;
   action: (f: FormData) => void;
@@ -77,17 +82,20 @@ function FormBody({
     mobile: mobileDigits(v.mobile ?? ""),
     email: v.email ?? "",
     division: v.division ?? "",
+    branch: v.branch ?? "",
     type: v.type ?? "",
     subject: v.subject ?? "",
     details: v.details ?? "",
   });
   const track = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((p) => ({ ...p, [k]: e.target.value }));
+  const shown = branches.filter((b) => String(b.divisionId) === f.division);
   // the same minimums the server checks (actions.ts), so a full bar means the form will go through
   const done = [
     f.name.trim().length >= 2,
     /^[6-9]\d{9}$/.test(f.mobile),
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim()),
     f.division !== "",
+    ...(shown.length > 0 ? [f.branch !== ""] : []),
     ...(types.length > 0 ? [f.type !== ""] : []),
     f.subject.trim().length >= 3,
     f.details.trim().length >= 20,
@@ -136,8 +144,23 @@ function FormBody({
               defaultValue={v.division ?? ""}
               placeholder={ui.formDivisionPick}
               clearable={false}
-              onChange={(division) => setF((p) => ({ ...p, division }))}
+              onChange={(division) => setF((p) => ({ ...p, division, branch: "" }))}
               options={divisions.map((d) => ({ value: String(d.id), label: d.name }))}
+              className={`${input} font-normal`}
+            />
+          </label>
+          <label className="block font-medium sm:col-span-2">
+            {ui.memBranch}
+            <Req />
+            {/* a new division empties the branch, since branches belong to one division */}
+            <Select
+              key={f.division || "none"}
+              name="branch"
+              defaultValue={f.division === v.division ? (v.branch ?? "") : ""}
+              placeholder={ui.memBranchPick}
+              clearable={false}
+              onChange={(branch) => setF((p) => ({ ...p, branch }))}
+              options={shown.map((b) => ({ value: String(b.id), label: b.name }))}
               className={`${input} font-normal`}
             />
           </label>
@@ -190,6 +213,8 @@ function FormBody({
           </label>
         </div>
       </section>
+
+      <GrievanceHelp lang={lang} ui={ui} text={`${f.subject} ${f.details}`} />
 
       {/* dispatch row under the cards: one gold segment per required field filled in, and the ticket button from the
           home page's grievance card, whose arrow starts moving once everything needed is there */}

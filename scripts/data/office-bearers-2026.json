@@ -1,5 +1,5 @@
 {
- "source": "NRMU office bearers list and youth convenors list (Excel), received 23 Oct 2026",
+ "source": "NRMU office bearers list and youth convenors list (Excel); office bearers refreshed from the updated list on 17 Dec 2026",
  "central": [
   {
    "role": "central_president",
@@ -33,15 +33,27 @@
   },
   {
    "role": "central_vp",
-   "name": "Sh. Sanjeev Saini",
-   "post": "SSE (W) / Dy. CE / Construction",
-   "phone": "9779230256"
+   "name": "Sh. Alok Mishra",
+   "post": "OS / Commercial / CCM (PS) / NDBH",
+   "phone": "9717638786"
   },
   {
    "role": "central_vp",
    "name": "Sh. Shailendra Kumar",
    "post": "SSE / Bridge / Dy. CE / BW / LKO",
    "phone": "9794830735"
+  },
+  {
+   "role": "central_vp",
+   "name": "Sh. Subhash Sharma",
+   "post": "SSE (Drg) / FZR / DRM Office / FZR",
+   "phone": "8288089110"
+  },
+  {
+   "role": "central_vp",
+   "name": "Sh. Harpal Singh",
+   "post": "TI / JAT",
+   "phone": "9797532931"
   },
   {
    "role": "central_gs",
@@ -275,56 +287,44 @@
      "people": [
       {
        "role": "branch_president",
-       "name": "Sh. Mukesh Kumar",
-       "post": "OS/C&W/DLI",
-       "phone": null
-      },
-      {
-       "role": "br_vp",
-       "name": "Sh. Paswan Kumar Baghel",
-       "post": "SSE/C&W/DLI",
-       "phone": null
-      },
-      {
-       "role": "br_vp",
-       "name": "Sh. Ajay Singh",
-       "post": "Tech-II/C&W/DLI",
-       "phone": null
-      },
-      {
-       "role": "br_vp",
-       "name": "Sh. Mahesh Singh",
-       "post": "HKA/CHI/Basant lane/NDLS",
-       "phone": null
-      },
-      {
-       "role": "br_vp",
-       "name": "Sh. Sunil Dutt",
-       "post": "HKA/CHI/DLI Hospital",
+       "name": "Sh. Raj Kumar",
+       "post": "Sr. Tech (C&W) / DLI",
        "phone": null
       },
       {
        "role": "br_vp",
        "name": "Smt. Sunita",
-       "post": "HKA/CHI/DLI",
+       "post": "HKA / CHI / DLI Hospital",
+       "phone": null
+      },
+      {
+       "role": "br_vp",
+       "name": "Sh. Pawan Kumar Baghel",
+       "post": "SSE (C&W) / DLI",
+       "phone": null
+      },
+      {
+       "role": "br_vp",
+       "name": "Sh. Jasbir Singh",
+       "post": "Sr. Tech (C&W) / NDLS",
+       "phone": null
+      },
+      {
+       "role": "br_vp",
+       "name": "Sh. Ajay Singh",
+       "post": "Tech - II (C&W) / DLI",
        "phone": null
       },
       {
        "role": "branch_secretary",
-       "name": "Sh. Raj Kumar",
-       "post": "Sr. Tech./SSE/C&W/DLI",
+       "name": "Sh. Rohit",
+       "post": "Tech (C&W) / DLI",
        "phone": "9813768105"
       },
       {
        "role": "br_asst",
-       "name": "Sh. Rohit",
-       "post": "Asstt C&W/SSE/C&W/DLI",
-       "phone": null
-      },
-      {
-       "role": "br_asst",
        "name": "Sh. Satish Chand",
-       "post": "Tech-I/SSE/C&W/DLI",
+       "post": "Tech - I (C&W) / DLI",
        "phone": null
       },
       {
@@ -336,13 +336,19 @@
       {
        "role": "br_asst",
        "name": "Sh. Satish Kumar",
-       "post": "Sr Tech-/SSE/C&W/DLI",
+       "post": "Sr. Tech (C&W) / DLI",
+       "phone": null
+      },
+      {
+       "role": "br_asst",
+       "name": "Sh. Mahesh Singh",
+       "post": "HKA / CHI / Basant Lane / NDLS",
        "phone": null
       },
       {
        "role": "br_treasurer",
        "name": "Sh. Radhey Shyam",
-       "post": "HKA/CHI/GZB",
+       "post": "HKA / CHI / GZB",
        "phone": null
       }
      ]
@@ -2111,8 +2117,8 @@
       },
       {
        "role": "br_vp",
-       "name": "Sh. Parimal Singh",
-       "post": "Hd. TTE / SS / ANVT",
+       "name": "Sh. Dev Datt Verma",
+       "post": "Sr. CCTC / ANVT",
        "phone": null
       },
       {
@@ -2189,8 +2195,8 @@
     },
     {
      "role": "div_vp",
-     "name": "Sh. Inderjeet Aneja",
-     "post": "CCC / SRE / Sr. DEE / RSO / UMB",
+     "name": "Sh. Sudheer Kumar",
+     "post": "CLI / SSE / CCC (Loco) / SRE",
      "phone": null
     },
     {
@@ -2201,8 +2207,8 @@
     },
     {
      "role": "div_vp",
-     "name": "Sh. Virender Kumar",
-     "post": "SS / PUL / Sr. DOM / UMB",
+     "name": "Sh. Harpreet Singh",
+     "post": "OS / ADEN / BTI",
      "phone": null
     },
     {
@@ -2450,8 +2456,8 @@
      "people": [
       {
        "role": "branch_president",
-       "name": "Sh. Shiv Darshan Kumar",
-       "post": "SSE (C&W) / UMB",
+       "name": "Sh. Gurmeet Singh",
+       "post": "Sr. Tech (C&W) / T. No. 129 / BCN / CDO / UMB",
        "phone": null
       },
       {
@@ -2468,14 +2474,14 @@
       },
       {
        "role": "br_vp",
-       "name": "Sh. Ajnesh Kumar Dhamija",
-       "post": "SSE (C&W) / Sr. DME (C&W) / UMB",
+       "name": "Sh. Rajiv Gujjar",
+       "post": "SSE (C&W) / BCN / Sr. DME (C&W) / UMB",
        "phone": null
       },
       {
        "role": "branch_secretary",
-       "name": "Sh. Vivek Kumar",
-       "post": "SSE (C&W) / Sr. DME (C&W) / UMB",
+       "name": "Sh. Ajnesh Dhamija",
+       "post": "SSE (C&W) / Sr. DME / UMB",
        "phone": "9729539438"
       },
       {
@@ -2486,8 +2492,8 @@
       },
       {
        "role": "br_asst",
-       "name": "Sh. Gurmeet Singh",
-       "post": "Sr. Tech / C&W / CDO / UMB",
+       "name": "Sh. Rakesh Kumar",
+       "post": "Sr. Tech (C&W) / T. No. 206 / CDO / UMB",
        "phone": null
       },
       {
@@ -2758,9 +2764,9 @@
       },
       {
        "role": "br_asst",
-       "name": "Sh. Savir Jetly",
-       "post": "Sr. Tech / SSE / C&W / KLK",
-       "phone": "9416460164"
+       "name": "Sh. Ranju Malhotra",
+       "post": "CDO / KLK / Sr. DME (C&W) / UMB",
+       "phone": null
       },
       {
        "role": "br_asst",
@@ -2776,9 +2782,9 @@
       },
       {
        "role": "br_treasurer",
-       "name": "Sh. Akhilesh Kumar",
-       "post": "LPG / CCC / KLK",
-       "phone": "9729532195"
+       "name": "Sh. Dinesh Kumar Sharma",
+       "post": "Sr. ALP / KLK / CCC / KLK",
+       "phone": null
       }
      ]
     },
@@ -3047,50 +3053,50 @@
      "people": [
       {
        "role": "branch_president",
+       "name": "Sh. Dharamvir",
+       "post": "Train Manager (Mail) / SS / SRE",
+       "phone": null
+      },
+      {
+       "role": "br_vp",
        "name": "Sh. Parvinder Singh",
-       "post": "ESM - I / SSE / Sig / YJUD",
+       "post": "SM - I / YJUD / SSE (Sig) - I / SRE",
        "phone": null
       },
       {
        "role": "br_vp",
-       "name": "Smt. Madhubala",
-       "post": "CTI/SRE/CTI/Line/SRE",
+       "name": "Sh. Rohan Lal Meena",
+       "post": "Blacksmith / 34-A / SSE (P.Way) / YJUD",
        "phone": null
       },
       {
        "role": "br_vp",
-       "name": "Sh Abhimanyu",
-       "post": "Keyman/SSE/P.Way/JUD W",
-       "phone": null
-      },
-      {
-       "role": "br_vp",
-       "name": "Sh. Shamsher Jafar",
-       "post": "SSE / AEN / SRE",
+       "name": "Sh. Ankit Kumar",
+       "post": "JE (W) / L / SSE (W) / L / SRE",
        "phone": null
       },
       {
        "role": "branch_secretary",
-       "name": "Sh. Sultan Ahmed",
-       "post": "COS / SS / SRE",
+       "name": "Sh. Binit Samel Hembrom",
+       "post": "SSE (Sig) / SSE (Sig) - I / SRE",
        "phone": "9760539176"
       },
       {
        "role": "br_asst",
-       "name": "Sh. Dharamvir",
-       "post": "Mail Guard/SRE/SS/SRE",
+       "name": "Sh. Akash Garg",
+       "post": "Dy. CTI / SRE / SS / SRE",
        "phone": null
       },
       {
        "role": "br_asst",
-       "name": "Sh. Prashant Saxena",
-       "post": "Pharmacist / ACMS / SRE",
+       "name": "Sh. Sanjay Kumar",
+       "post": "SS / SRE / Sr. DOM / UMB",
        "phone": null
       },
       {
        "role": "br_treasurer",
-       "name": "Sh. Binit Samel Hembrom",
-       "post": "SSE / Signal / SRE",
+       "name": "Smt. Madhu Bala",
+       "post": "CTI / SRE / SS / SRE",
        "phone": null
       }
      ]
@@ -4004,9 +4010,9 @@
    "body": [
     {
      "role": "division_president",
-     "name": "Sh. Alok Kr. Mishra",
-     "post": "O.S/Comml. Branch/CCM/PS/NDBH",
-     "phone": "9717638786"
+     "name": "Sh. Vijay Kumar Sharma",
+     "post": "SSE (P.Way) / C / Dy. CE / C / Track Supply / K. Gate / Delhi",
+     "phone": null
     },
     {
      "role": "div_vp",
@@ -4046,9 +4052,9 @@
     },
     {
      "role": "division_secretary",
-     "name": "Sh. Sanjeev Kr. Sani",
-     "post": "SSO/Inspection/FA&CAO/C / K.Gate /DLI",
-     "phone": "9779230256"
+     "name": "Sh. Alok Mishra",
+     "post": "OS / Commercial Branch / CCM (PS) / NDBH",
+     "phone": "9717638786"
     },
     {
      "role": "div_asst",
@@ -4477,19 +4483,25 @@
       {
        "role": "branch_president",
        "name": "Sh. Nimish Kumar Gupta",
-       "post": "SSE (Sig) / Dy. CSTE / C / PS / DRM Office / NDLS",
+       "post": "SSE (Sig) / Dy. CSTE / C / CW / DRM Office / NDLS",
        "phone": null
       },
       {
        "role": "br_vp",
-       "name": "Sh. Khushwinder Kumar",
-       "post": "SSE (D&D) / Dy. CSTE / C / Works / LDH",
+       "name": "Sh. Prashand Gupta",
+       "post": "OS / Dy. CSTE / C / TKJ",
        "phone": null
       },
       {
        "role": "br_vp",
        "name": "Sh. Sailesh Maheshwari",
        "post": "SSE (Sig) / Dy. CSTE / C / TKJ",
+       "phone": null
+      },
+      {
+       "role": "br_vp",
+       "name": "Sh. Raghwendra Singh",
+       "post": "Assistant / Dy. CSTE / PS / NDLS",
        "phone": null
       },
       {
@@ -4505,9 +4517,15 @@
        "phone": null
       },
       {
+       "role": "br_asst",
+       "name": "Sh. Nilesh Kumar Singh",
+       "post": "SSE (Sig) / Dy. CSTE / C / LKO",
+       "phone": null
+      },
+      {
        "role": "br_treasurer",
-       "name": "Sh. Mahender Singh",
-       "post": "SMI/ Dy.CSTE/PS/IVth Floor/DRM Office/NDLS",
+       "name": "Sh. Jatinder Karion",
+       "post": "SSE (Sig) / Dy. CSTE / Works / LDH",
        "phone": null
       }
      ]
@@ -5154,6 +5172,12 @@
        "role": "br_vp",
        "name": "Sh. Pradeep Shukla",
        "post": "SSE/W/Loco/LKO",
+       "phone": null
+      },
+      {
+       "role": "br_vp",
+       "name": "Sh. Ramesh Kumar Tiwari",
+       "post": "Chief Nursing Superintendent / CMS / LKO",
        "phone": null
       },
       {
@@ -6230,6 +6254,59 @@
        "phone": null
       }
      ]
+    },
+    "241": {
+     "label": "RE ALD",
+     "people": [
+      {
+       "role": "branch_president",
+       "name": "Smt. Ranjana Gupta",
+       "post": "OS / P / Core / PRYG",
+       "phone": "7985034510"
+      },
+      {
+       "role": "br_vp",
+       "name": "Sh. Krishan Kumar Singh",
+       "post": "OS / P /RE / LKO",
+       "phone": null
+      },
+      {
+       "role": "br_vp",
+       "name": "Smt. Samina Raza Ahmed",
+       "post": "OS / Elect / Core / PRYG",
+       "phone": "7800596222"
+      },
+      {
+       "role": "br_vp",
+       "name": "Sh. Ratnesh Kumar Mishra",
+       "post": "Tech - II / Law / Core / PRYJ",
+       "phone": "9953543372"
+      },
+      {
+       "role": "branch_secretary",
+       "name": "Sh. R. B. Thapa",
+       "post": "Genl Asstt / Civil / Core / PRYJ",
+       "phone": "9559431150"
+      },
+      {
+       "role": "br_asst",
+       "name": "Sh. Iftikhar Ahmed",
+       "post": "Sr. Typist / Rajbhasha / Core / PRYG",
+       "phone": "7080810053"
+      },
+      {
+       "role": "br_asst",
+       "name": "Sh. Sanjay Srivastava",
+       "post": "Sr. Accounts Assistant / Accounts Dept / CORE / PRYJ",
+       "phone": "9450508043"
+      },
+      {
+       "role": "br_treasurer",
+       "name": "Sh. Simon Tirkey",
+       "post": "Genl Asstt / Elect / Core / PRYG",
+       "phone": "8189070738"
+      }
+     ]
     }
    }
   },
@@ -6512,6 +6589,12 @@
      "role": "div_vp",
      "name": "Sh. Mukesh Kumar",
      "post": "Sr. Tech / T. No. 6114 / CWM / JUD WS",
+     "phone": null
+    },
+    {
+     "role": "div_vp",
+     "name": "Sh. Mani Kant Shukla",
+     "post": "Sr. Tech / 354 - AC / CWM / AMV WS LKO",
      "phone": null
     },
     {
@@ -7294,49 +7377,49 @@
       {
        "role": "branch_president",
        "name": "Sh. Kamal Kumar",
-       "post": "Sr. Tech / T.No-1403/P.C.O /KLKWS",
+       "post": "MCM / T.No-1403 / SSE (P.C.O) / KLKWS",
        "phone": "8813017149"
       },
       {
        "role": "br_vp",
        "name": "Smt. Kiran Rekha",
-       "post": "Ch. OS/Tool Shop/KLK/W",
+       "post": "Ch. OS/ Machine / SSE (MC)/KLK/W",
        "phone": "9817371169"
       },
       {
        "role": "br_vp",
        "name": "Sh. Jasvinder Singh",
-       "post": "T. No. 2123 / MCM / SSE / CR",
+       "post": "MCM / T. No. 2123 / SSE (CR) / KLK WS",
        "phone": null
       },
       {
        "role": "br_vp",
        "name": "Sh. Anil Kumar",
-       "post": "Ch. OS / Time / KLK WS",
+       "post": "Ch. OS / Time / WM / KLK WS",
        "phone": "9896302642"
       },
       {
        "role": "branch_secretary",
        "name": "Sh. Pardeep Kumar",
-       "post": "Sr. Tech / T.No-705/SSE/Machiene Shop/KLK/ W",
+       "post": "MCM / T.No-705/SSE (MC) /KLK WS",
        "phone": "9896551168"
       },
       {
        "role": "br_asst",
        "name": "Sh. Deepak Kumar",
-       "post": "Tech - I / T.No. 2130 / Lifting / KLK WS",
+       "post": "MCMI / T.No. 2130 / SSE (CR) / KLK WS",
        "phone": "9992754033"
       },
       {
        "role": "br_asst",
        "name": "Sh. Gagandeep",
-       "post": "Sr. Tech/T.No-822/Power/KLK/WS",
+       "post": "MCM/T.No-822/ SSE (Elect)/KLKWS",
        "phone": "9416779448"
       },
       {
        "role": "br_treasurer",
        "name": "Sh. Parkash Chand",
-       "post": "Sr. Tech/T.No-2356/M.W. Shop/KLK/W",
+       "post": "MCM/T.No-2356/ SSE (MW)/KLK WS",
        "phone": "9882415044"
       }
      ]
@@ -7809,14 +7892,14 @@
       },
       {
        "role": "br_vp",
-       "name": "Sh. Charan Singh",
-       "post": "Trollyman / SSE (P.Way) / AMRO",
+       "name": "Sh. Irshad Ahmad",
+       "post": "Trackman / SSE (P.Way) / AMRO",
        "phone": null
       },
       {
        "role": "br_vp",
-       "name": "Sh. Amrish Kumar",
-       "post": "SS / CPS / Sr. DOM / MB",
+       "name": "Sh. Raj Kumar",
+       "post": "JE (P.Way) / BJO / ADEN / GJL",
        "phone": null
       },
       {
@@ -7856,68 +7939,56 @@
      "people": [
       {
        "role": "branch_president",
-       "name": "Sh. Irshad Khan",
-       "post": "Trollyman/SSE/PW/Hapur",
+       "name": "Sh. Chand Mohd",
+       "post": "Trackman / SSE (P.Way) / HPU",
        "phone": null
       },
       {
        "role": "br_vp",
-       "name": "Sh. Vikash Sharma",
-       "post": "OS/TIM/HPU",
+       "name": "Smt. Sangita",
+       "post": "SM / BSC",
        "phone": null
       },
       {
        "role": "br_vp",
-       "name": "Sh. Sanjay Kumar",
-       "post": "Tech-I/SSE/TRD/HPU",
+       "name": "Sh. Ramchet Prajapati",
+       "post": "Trackman / BSC",
        "phone": null
       },
       {
        "role": "br_vp",
-       "name": "Smt Omwati",
-       "post": "Trackwoman/SSE/P.Way/HPU",
-       "phone": null
-      },
-      {
-       "role": "br_vp",
-       "name": "Sh. Ramkesh",
-       "post": "Trollyman / HPU / SSE / P.Way / BSC",
+       "name": "Sh. Sanjay Kumar Tyagi",
+       "post": "MCM / TRD / SSE (TRD) / HPU",
        "phone": null
       },
       {
        "role": "branch_secretary",
-       "name": "Sh. Om Dutt",
-       "post": "CLI / HPU",
-       "phone": "9760531147"
+       "name": "Sh. Inder Mohan",
+       "post": "CRS / HPU / SS / HPU",
+       "phone": "9412389292"
       },
       {
        "role": "br_asst",
        "name": "Sh. Ravinder Sharma",
-       "post": "TTI/SS/HPU",
-       "phone": null
-      },
-      {
-       "role": "br_asst",
-       "name": "Sh. Indra Mohan Singh",
-       "post": "ERS/SS/HPU",
-       "phone": null
-      },
-      {
-       "role": "br_asst",
-       "name": "Sh. Makrnandn",
-       "post": "SSE / Sig / HPU",
+       "post": "TTI / SS / HPU",
        "phone": null
       },
       {
        "role": "br_asst",
        "name": "Sh. Neeraj Chaudhary",
-       "post": "TCM-I/SSE/tele/HPU",
+       "post": "MCM / SSE (Tele) / HPU",
+       "phone": null
+      },
+      {
+       "role": "br_asst",
+       "name": "Sh. Amit Tyagi",
+       "post": "Pointsman / SS / HPU",
        "phone": null
       },
       {
        "role": "br_treasurer",
-       "name": "Sh. Rakesh Prasad",
-       "post": "SSE/P.Way/BSC",
+       "name": "Sh. Anil Kumar",
+       "post": "SSE (W) / HPU / ADEN / HPU",
        "phone": null
       }
      ]
@@ -8571,38 +8642,38 @@
      "people": [
       {
        "role": "branch_president",
-       "name": "Sh. Ram Avtar Sharma",
-       "post": "MCM/S&T/ASTE/SPN",
+       "name": "Sh. Anand Kumar",
+       "post": "SSE (C&W) / SPN / Sr. DME (C&W) / MB",
        "phone": null
       },
       {
        "role": "br_vp",
-       "name": "Ms. Nisha Kasyap",
-       "post": "HA/Medical/ADMO/SPN",
+       "name": "Smt. Swati Shrama",
+       "post": "OS (C&W) / SPN / SSE (C&W) / SPN",
        "phone": null
       },
       {
        "role": "br_vp",
-       "name": "Sh. Arun Kr. Saxena",
-       "post": "SSE / P.Way / ADEN / SPN",
+       "name": "Sh. Arun Kumar Saxena",
+       "post": "SSE (P.Way) / ADEN / SPN",
        "phone": null
       },
       {
        "role": "br_vp",
-       "name": "Sh. Dharamnath Kumar",
-       "post": "JE / P.Way / BTRA / ADEN / SPN",
+       "name": "Sh. Dharmnat Kumar",
+       "post": "SSE (P.Way) / BTRA / ADEN / SPN",
        "phone": null
       },
       {
        "role": "br_vp",
-       "name": "Sh. Kesri Lal",
-       "post": "Mate / SSE / P.Way /SPN",
+       "name": "Sh. R. P. Triwedi",
+       "post": "SS / HMP / Sr. DOM / MB",
        "phone": null
       },
       {
        "role": "br_vp",
-       "name": "Sh. Sohan Lal Kashyap",
-       "post": "KH / Sig / SSE / Sig / SPN",
+       "name": "Sh. Amit Kumar",
+       "post": "CCC / SPN / SS / SPN",
        "phone": null
       },
       {
@@ -8612,33 +8683,33 @@
        "phone": "9889421946"
       },
       {
-       "role": "br_asst",
-       "name": "Sh. Jitender Kumar",
-       "post": "Trackman, SSE / P.Way / SPN",
+       "role": "branch_secretary",
+       "name": "Sh. Jitender",
+       "post": "Trackman / SSE (P.Way) / SPN",
        "phone": null
       },
       {
-       "role": "br_asst",
-       "name": "Sh. Ajay Kuma Singh",
-       "post": "Train Manager / SS / SPN",
+       "role": "branch_secretary",
+       "name": "Sh. Rajeev Verma",
+       "post": "Trackman / SSE (P.Way) / SPN",
        "phone": null
       },
       {
-       "role": "br_asst",
-       "name": "Sh. Yatinder Trivedi",
-       "post": "CCC / SPN / CMI / SPN",
+       "role": "branch_secretary",
+       "name": "Sh. Yetender Singh Trivedi",
+       "post": "CCC / SPN / SS / SPN",
        "phone": null
       },
       {
-       "role": "br_asst",
-       "name": "Sh. Amit Kumar",
-       "post": "CCC /SPN / SS / SPN",
+       "role": "branch_secretary",
+       "name": "Sh. Veerpal",
+       "post": "ESM (S&T) / SPN / SSE (Sig) / SPN",
        "phone": null
       },
       {
        "role": "br_treasurer",
-       "name": "Sh. Prabhakar Singh Tomar",
-       "post": "SS / SPN",
+       "name": "Sh. P. S. Tomar",
+       "post": "Instructor / DTTC / SPN / Sr. DOM / MB",
        "phone": null
       }
      ]
@@ -8649,92 +8720,92 @@
    "body": [
     {
      "role": "division_president",
-     "name": "Sh. R. K. Meena",
-     "post": "SSO / Dy. CAO (TA) / S. E . Road / NDLS",
+     "name": "Sh. Ram Karan Meena",
+     "post": "Sr. SO (A/cs) / Dy. CAO / TA / NDLS",
      "phone": "9717638066"
     },
     {
      "role": "div_vp",
-     "name": "Smt. Sonia Hasija",
-     "post": "AA/FA & CAO/NDBH",
+     "name": "Ms. Komal Shrama",
+     "post": "Sr. SO (A/cs) / AFA / Books / NDBH",
+     "phone": null
+    },
+    {
+     "role": "div_vp",
+     "name": "Sh. Rajesh Kumar Verma",
+     "post": "Sr. SO (A/cs) / Sr. DFM / FZR",
      "phone": null
     },
     {
      "role": "div_vp",
      "name": "Sh. Kapil Tyagi",
-     "post": "AA/FA&CAO/NDBH",
-     "phone": null
-    },
-    {
-     "role": "div_vp",
-     "name": "Sh. Rajesh Verma",
-     "post": "AA/Sr.DFM/FZR",
-     "phone": null
-    },
-    {
-     "role": "div_vp",
-     "name": "Sh Sunil Kaushik",
-     "post": "SSO/Dy.CAO/TA/NDLS",
-     "phone": null
-    },
-    {
-     "role": "div_vp",
-     "name": "Sh. Mukesh Jain",
-     "post": "AA/Sr. DFM/DLI",
+     "post": "Sr. Acctt / Sr. AFA / Stores / NDBH",
      "phone": null
     },
     {
      "role": "div_vp",
      "name": "Sh. K. K. Bhardwaj",
-     "post": "SSO / Sr. DFM / UMB",
+     "post": "Sr. SO (A/cs) / Sr. DFM / UMB",
+     "phone": null
+    },
+    {
+     "role": "div_vp",
+     "name": "Sh. Sunil Kaushik",
+     "post": "Sr. SO (A/cs) / Dy. CAO / TA / NDLS",
+     "phone": null
+    },
+    {
+     "role": "div_vp",
+     "name": "Sh. Naresh Kumar",
+     "post": "Sr. Cashier / Sr. DFM / UMB",
      "phone": null
     },
     {
      "role": "division_secretary",
      "name": "Sh. Upendra Kumar Singh",
-     "post": "Stock Verifier/DY. FA&CAO/AMV/LKO",
+     "post": "Sr. SV / Dy. FA&CAO / AMV LKO",
      "phone": "9794843791"
     },
     {
      "role": "div_asst",
      "name": "Sh. Pankaj Mohan",
-     "post": "SSO/FA&CAO/NDBH",
+     "post": "Sr. SO (A/cs) / Sr. AFA / B&B / NDBH",
      "phone": null
     },
     {
      "role": "div_asst",
-     "name": "Sh. R.K. Trivedi",
-     "post": "Sr. TIA/Dy.CAO/TA/NDLS",
+     "name": "Sh. R. K. Trivedi",
+     "post": "Sr. TIA / Dy. CAO / TA / NDLS",
+     "phone": null
+    },
+    {
+     "role": "div_asst",
+     "name": "Sh. S. M. Bajpai",
+     "post": "Sr. Acctt / Sr. DFM / LKO",
+     "phone": null
+    },
+    {
+     "role": "div_asst",
+     "name": "Sh. Ajit Kumar Singh",
+     "post": "Sr. Acctt / Sr. AFA / Stores / NDBH",
      "phone": null
     },
     {
      "role": "div_asst",
      "name": "Sh. Vivek Kumar",
-     "post": "SSO / Accounts / Sr. DFM / DLI",
+     "post": "Sr. SO (A/cs) / Sr. DFM / DLI",
      "phone": null
     },
     {
      "role": "div_asst",
-     "name": "Sh. Ajit Singh",
-     "post": "AA / NDBH",
-     "phone": null
-    },
-    {
-     "role": "div_asst",
-     "name": "Sh. Ram Babu Kumar",
-     "post": "SSO / Dy. FA&CAO / W / AMV",
-     "phone": null
-    },
-    {
-     "role": "div_asst",
-     "name": "Sh. S.M. Bajpai",
-     "post": "AA/Sr.DFM/LKO",
+     "name": "Sh. Arvind Kumar",
+     "post": "Sr. SO (A/cs) / Sr. DFM / MB",
      "phone": null
     },
     {
      "role": "div_treasurer",
-     "name": "Sh Amit Kr. Sharma",
-     "post": "Stock VerifierV/Dy.FA&CAO/AMV/LKO",
+     "name": "Sh. Amit Kumar Shrama",
+     "post": "Sr. SV / Dy. FA&CAO / AMV LKO",
      "phone": null
     }
    ],
@@ -8945,9 +9016,9 @@
    "body": [
     {
      "role": "division_president",
-     "name": "Sh. Harpal Singh",
-     "post": "TI / JAT",
-     "phone": null
+     "name": "Sh. Ashwani Kumar",
+     "post": "SSE (C&W) / PTK",
+     "phone": "8146632868"
     },
     {
      "role": "div_vp",
@@ -8971,18 +9042,18 @@
      "role": "div_vp",
      "name": "Smt. Ishu Bala",
      "post": "SM / PTK / SS / PTK",
-     "phone": "9877044937"
-    },
-    {
-     "role": "division_secretary",
-     "name": "Sh. Shiv Dutt",
-     "post": "Train Manager (Mail) / SS / PTK",
      "phone": null
     },
     {
+     "role": "division_secretary",
+     "name": "Sh. Harpal Singh",
+     "post": "TI / JAT",
+     "phone": "9797532931"
+    },
+    {
      "role": "div_asst",
-     "name": "Sh. Abdul Rashid",
-     "post": "CIT / JAT / Sr. DCM / JAT",
+     "name": "Sh. Ram Pal",
+     "post": "Train Manager / JAT / SS / JAT",
      "phone": null
     },
     {
@@ -8999,9 +9070,9 @@
     },
     {
      "role": "div_treasurer",
-     "name": "Sh. Ashwani Kumar",
-     "post": "SSE (C&W) / PTK",
-     "phone": "8146632868"
+     "name": "Sh. Abdul Rashid",
+     "post": "CIT / JAT / Sr. DCM / JAT",
+     "phone": "7006803954"
     }
    ],
    "branches": {
@@ -9010,8 +9081,8 @@
      "people": [
       {
        "role": "branch_president",
-       "name": "Sh. Harpal Singh",
-       "post": "TI / JAT (Vacant)",
+       "name": "Sh. Madan Lal",
+       "post": "Tech - I / SSE (TL) / JAT",
        "phone": null
       },
       {
@@ -9052,8 +9123,8 @@
       },
       {
        "role": "br_vp",
-       "name": "Sh. Somnath",
-       "post": "Lineman / SSE (Power) / JAT",
+       "name": "Sh. Navneet",
+       "post": "Tech - I / SSE (Loco) / JAT",
        "phone": null
       },
       {
@@ -9070,8 +9141,8 @@
       },
       {
        "role": "br_asst",
-       "name": "Sh. Mukund Sharma",
-       "post": "SSE (AC) / SVDK",
+       "name": "Sh. Gulam Abas",
+       "post": "MCM / SSE (P.Way) / JAT",
        "phone": null
       },
       {
@@ -9082,8 +9153,8 @@
       },
       {
        "role": "br_asst",
-       "name": "Sh. Amit Kerni",
-       "post": "LPP / SSE (Loco) / JAT",
+       "name": "Smt. Ravinder Kour",
+       "post": "SSE (Sig) / JAT",
        "phone": null
       },
       {
@@ -9112,8 +9183,8 @@
       },
       {
        "role": "br_treasurer",
-       "name": "Sh. Abdul Rashid",
-       "post": "CIT / JAT / CIT (Line) / JAT",
+       "name": "Sh. Ajay Ashok",
+       "post": "CIT / JAT / Sr. DCM / JAT",
        "phone": null
       }
      ]
@@ -9176,14 +9247,8 @@
      "people": [
       {
        "role": "branch_president",
-       "name": "Sh. Suresh Mahajan",
-       "post": "Ch.OS/SSE/Power/PTK",
-       "phone": "9417522885"
-      },
-      {
-       "role": "br_vp",
-       "name": "Smt. Ishu Bala",
-       "post": "SM / SS / PTK",
+       "name": "Sh. Raj Kumar",
+       "post": "Tower Wagon Driver / SSE (TRD) / PTKC",
        "phone": null
       },
       {
@@ -9236,9 +9301,9 @@
       },
       {
        "role": "br_asst",
-       "name": "Sh. Raj Kumar",
-       "post": "Driver Tower Wagon / SSE (TRD) / PTK",
-       "phone": "9463709069"
+       "name": "Sh. Ravi Kumar",
+       "post": "SSE (Power) / PTK",
+       "phone": null
       },
       {
        "role": "br_asst",

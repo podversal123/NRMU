@@ -92,3 +92,9 @@ export const getMeetingAlerts = cache(async (): Promise<MeetingAlert[]> => {
     return { id: Number(x.id), titleEn: String(x.title_en), startsAt, endsAt, mode: String(x.mode), group };
   });
 });
+
+/** The last ten digits of a phone number: what is compared, so +91, 91 and 0 in front do not matter. */
+export const lastTen = (v: string | null | undefined) => (v ?? "").replace(/\D/g, "").slice(-10);
+
+/** Name of the cookie that remembers, for one meeting, which invitee this browser is. */
+export const meetCookie = (meetingId: number) => `nrmu_meet_${meetingId}`;

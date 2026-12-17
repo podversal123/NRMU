@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PHOTOS } from "@/components/DivisionCards";
 import Icon from "@/components/Icon";
+import PdfButton from "@/components/PdfButton";
 import PageHero from "@/components/PageHero";
 import { getOfficeBearerParts } from "@/lib/content";
 import { intlLocale, isLang } from "@/lib/i18n";
@@ -28,14 +29,8 @@ export default async function OfficialsPage({ params }: { params: Promise<{ lang
   ] as const;
   return (
     <>
-      <PageHero lang={lang} title={title} sub={t("officials.sub")} crumbs={[{ href: `/${lang}`, label: ui.home }, { label: title }]} />
+      <PageHero action={<PdfButton scope={{ kind: "all" }} lang={lang} label={ui.print} error={ui.errGeneric} />} lang={lang} title={title} sub={t("officials.sub")} crumbs={[{ href: `/${lang}`, label: ui.home }, { label: title }]} />
       <div className="mx-auto max-w-wrap px-5 py-12 sm:px-8 sm:py-14">
-        <div className="mb-6 flex justify-end">
-          <Link href={`/${lang}/officials/print`} prefetch={false} className="btn-primary inline-flex min-h-11 items-center gap-2 px-5">
-            <Icon name="print" size={17} />
-            {ui.print}
-          </Link>
-        </div>
         <ul className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {cards.map((c) => (
             <li key={c.href}>

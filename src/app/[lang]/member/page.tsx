@@ -40,10 +40,11 @@ async function Account({ params }: { params: Promise<{ lang: string }> }) {
   const ui = await getUi(lang);
 
   const db = getDb();
-  const [[division], [branch], [department]] = await Promise.all([
+  const departments = await db.select().from(schema.departments).orderBy(schema.departments.sort);
+  const department = departments.find((d) => d.id === m.departmentId);
+  const [[division], [branch]] = await Promise.all([
     m.divisionId ? db.select().from(schema.divisions).where(eq(schema.divisions.id, m.divisionId)).limit(1) : [],
     m.branchId ? db.select().from(schema.branches).where(eq(schema.branches.id, m.branchId)).limit(1) : [],
-    m.departmentId ? db.select().from(schema.departments).where(eq(schema.departments.id, m.departmentId)).limit(1) : [],
   ]);
   const locale = intlLocale(lang);
   const valid = m.validUntil ? new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(`${m.validUntil}T00:00:00`)) : ui.memOngoing;
@@ -79,6 +80,7 @@ async function Account({ params }: { params: Promise<{ lang: string }> }) {
                 </div>
               </div>
               <div className="px-5 py-6 sm:px-7">
+                {m.photoUrl && <Image src={m.photoUrl} alt="" width={96} height={96} className="float-end ms-4 size-24 rounded-md border-2 border-white/60 object-cover" />}
                 <p className="text-2xl font-medium sm:text-3xl">{m.name}</p>
                 <p className="mt-1 text-soft">
                   {ui.memNo}: <span className="font-mono font-bold tracking-wide text-light">{m.membershipNo ?? "-"}</span>
@@ -112,7 +114,13 @@ async function Account({ params }: { params: Promise<{ lang: string }> }) {
               <ProfileForm
                 lang={lang}
                 ui={ui}
-                values={{ name: m.name, email: m.email ?? "", designation: m.designation ?? "" }}
+                values={{ name: m.name, email: m.email ?? "", designation: m.designation ?? "", department: m.departmentId ? String(m.departmentId) : "", photoUrl: m.photoUrl }}
+                departments={departments.map((d) => ({ id: d.id, name: pick(lang, d.nameEn, d.nameHi, d.i18n?.name) }))}
+                photo={{
+                  label: pick(lang, "Photo", "फ़ोटो", undefined),
+                  remove: pick(lang, "Remove photo", "फ़ोटो हटाएँ", undefined),
+                  error: pick(lang, "That file is not a picture.", "यह फ़ाइल फ़ोटो नहीं है।", undefined),
+                }}
                 title={pick(lang, "Edit my details", "अपना विवरण बदलें", undefined)}
                 save={pick(lang, "Save changes", "बदलाव सहेजें", undefined)}
                 saved={pick(lang, "Your details are saved.", "आपका विवरण सहेज लिया गया है।", undefined)}

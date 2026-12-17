@@ -1186,5 +1186,49 @@
   "rlOf": {
     "en": "of",
     "hi": "में से"
+  },
+  "gHelpTitle": {
+    "en": "Check these first, your answer may already be here",
+    "hi": "पहले ये देख लें, हो सकता है जवाब यहीं हो"
+  },
+  "gHelpMine": {
+    "en": "Your grievance already open on this",
+    "hi": "इसी विषय पर आपकी खुली शिकायत"
+  },
+  "gHelpAnswers": {
+    "en": "Answers to common problems",
+    "hi": "आम समस्याओं के जवाब"
+  },
+  "gHelpOrders": {
+    "en": "Related orders and circulars",
+    "hi": "संबंधित आदेश और परिपत्र"
+  },
+  "gHelpSolved": {
+    "en": "My problem is solved",
+    "hi": "मेरी समस्या हल हो गई"
+  },
+  "gHelpSolvedText": {
+    "en": "Good to know. No need to send a grievance.",
+    "hi": "बहुत अच्छा। अब शिकायत भेजने की ज़रूरत नहीं है।"
+  },
+  "magLocked": {
+    "en": "The e-magazine is for subscribers",
+    "hi": "ई-पत्रिका सदस्यता लेने वालों के लिए है"
+  },
+  "magSubscribe": {
+    "en": "Subscribe",
+    "hi": "सदस्यता लें"
+  },
+  "magSignIn": {
+    "en": "Sign in to subscribe",
+    "hi": "सदस्यता के लिए साइन इन करें"
+  },
+  "magActive": {
+    "en": "Your subscription runs till",
+    "hi": "आपकी सदस्यता इस तारीख तक है:"
+  },
+  "magError": {
+    "en": "The payment did not go through. Please try again.",
+    "hi": "भुगतान पूरा नहीं हुआ। कृपया दोबारा कोशिश करें।"
   }
 }

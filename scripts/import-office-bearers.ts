@@ -60,6 +60,8 @@ const FEATURED_MATCH: Record<string, RegExp> = { central_gs: /mishra/i, central_
 
 async function main() {
   const apply = process.argv.includes("--apply");
+  // --skip-youth: leave the youth wing as it is (use when only the office bearers list was updated)
+  const skipYouth = process.argv.includes("--skip-youth");
   const data: Data = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "office-bearers-2026.json"), "utf8"));
   const { getDb, schema } = await import("../src/db");
   const { and, eq, ne, inArray } = await import("drizzle-orm");
@@ -127,7 +129,7 @@ async function main() {
     const [designationEn, designationHi, base] = YOUTH[y.role];
     return { wing: "youth", nameEn: y.name, designationEn, designationHi, divisionId: y.division ? divId(y.division) : null, branchName: y.branch ?? null, phone: y.phone, sort: base + (y.role === "branch" ? i : 0) };
   });
-  console.log(`Youth wing: ${oldYouth.length} old rows removed, ${youth.length} added.`);
+  console.log(skipYouth ? `Youth wing: left as it is (${oldYouth.length} rows).` : `Youth wing: ${oldYouth.length} old rows removed, ${youth.length} added.`);
 
   if (!apply) {
     console.log("\nDry run: nothing was changed. Run again with --apply to write.");
@@ -142,8 +144,12 @@ async function main() {
     db.delete(schema.officeBearers).where(removeCentral.length ? inArray(schema.officeBearers.id, removeCentral) : eq(schema.officeBearers.id, -1)),
     db.delete(schema.officeBearers).where(ne(schema.officeBearers.scope, "central")),
     ...chunks(people, 200).map((c) => db.insert(schema.officeBearers).values(c)),
-    db.delete(schema.committeeMembers).where(eq(schema.committeeMembers.wing, "youth")),
-    ...chunks(youth, 200).map((c) => db.insert(schema.committeeMembers).values(c)),
+    ...(skipYouth
+      ? []
+      : [
+          db.delete(schema.committeeMembers).where(eq(schema.committeeMembers.wing, "youth")),
+          ...chunks(youth, 200).map((c) => db.insert(schema.committeeMembers).values(c)),
+        ]),
   ] as unknown as Parameters<typeof db.batch>[0]);
   console.log("\nDone. Restart the dev server (or redeploy) so the cached pages show the new lists.");
 }

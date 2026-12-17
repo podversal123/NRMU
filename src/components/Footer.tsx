@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { altLang, type Lang } from "@/lib/i18n";
+import { altLang, intlLocale, type Lang } from "@/lib/i18n";
 import { getDivisions, getFooterLinks, getNav, getSettings, getUi, pick, setting } from "@/lib/queries";
 import FooterGroup from "./FooterGroup";
 import HangingCard from "./HangingCard";
 import Icon from "./Icon";
+import VisitorCounter from "./VisitorCounter";
 
 const YEAR = new Date().getFullYear();
 
@@ -213,6 +214,9 @@ export default async function Footer({ lang }: { lang: Lang }) {
         <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-white/10 pt-3">
           <p>
             © {YEAR} {t("org.name")}. {t("footer.rights")}
+          </p>
+          <p>
+            <VisitorCounter label={ui.visitors} locale={intlLocale(lang)} />
           </p>
         </div>
       </div>

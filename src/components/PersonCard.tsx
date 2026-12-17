@@ -14,7 +14,17 @@ export type Person = {
   addressEn: string | null;
   phone: string | null;
   photoUrl: string | null;
+  divisionEn?: string | null;
+  divisionHi?: string | null;
+  divisionI18n?: I18n | null;
+  branchEn?: string | null;
+  branchHi?: string | null;
+  branchI18n?: I18n | null;
 };
+
+/** "Division · Branch" of a person, as far as they are known. */
+export const unitOf = (p: Person, lang: Lang) =>
+  [pick(lang, p.divisionEn ?? null, p.divisionHi ?? null, p.divisionI18n?.name), pick(lang, p.branchEn ?? null, p.branchHi ?? null, p.branchI18n?.name)].filter(Boolean).join(" · ");
 
 const initialsOf = (name: string) =>
   name
@@ -27,6 +37,7 @@ const initialsOf = (name: string) =>
     .toUpperCase();
 
 export default function PersonCard({ p, lang, callLabel }: { p: Person; lang: Lang; callLabel: string }) {
+  const unit = unitOf(p, lang);
   const body = (
     <>
       {p.photoUrl ? (
@@ -42,6 +53,7 @@ export default function PersonCard({ p, lang, callLabel }: { p: Person; lang: La
           {pick(lang, p.designationEn, p.designationHi, p.designationI18n?.name)}
           {p.placeLabel ? ` · ${p.placeLabel}` : ""}
         </p>
+        {unit && <p className="text-sm text-muted">{unit}</p>}
         {p.addressEn && <p className="mt-2 text-sm leading-relaxed text-muted">{p.addressEn}</p>}
         {p.phone && (
           <a href={`tel:${p.phone.replace(/\s/g, "")}`} className="-mb-2 mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-ink hover:text-brand" aria-label={`${callLabel} ${p.phone}`}>

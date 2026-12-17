@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import PageHero from "@/components/PageHero";
 import { getGrievanceTypes } from "@/lib/content";
 import { isLang } from "@/lib/i18n";
-import { getDivisions, getSettings, getUi, pick, setting } from "@/lib/queries";
+import { getBranches, getDivisions, getSettings, getUi, pick, setting } from "@/lib/queries";
 import GrievanceForm from "./GrievanceForm";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
@@ -14,11 +14,12 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 export default async function GrievancePage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
-  const [ui, s, divisions, types] = await Promise.all([
+  const [ui, s, divisions, types, branches] = await Promise.all([
     getUi(lang),
     getSettings(),
     getDivisions(),
     getGrievanceTypes(),
+    getBranches(),
   ]);
   const title = setting(s, "grievance.title", lang);
   return (
@@ -29,6 +30,7 @@ export default async function GrievancePage({ params }: { params: Promise<{ lang
           lang={lang}
           ui={ui}
           divisions={divisions.map((d) => ({ id: d.id, name: pick(lang, d.nameEn, d.nameHi, d.i18n?.name) }))}
+          branches={branches.map((b) => ({ id: b.id, divisionId: b.divisionId, name: pick(lang, b.nameEn, b.nameHi, b.i18n?.name) }))}
           types={types.map((t) => ({ id: t.id, name: pick(lang, t.nameEn, t.nameHi, t.i18n?.name) }))}
         />
       </div>

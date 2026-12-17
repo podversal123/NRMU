@@ -1,6 +1,6 @@
 import type { Lang } from "@/lib/i18n";
 import { pick } from "@/lib/queries";
-import type { Person } from "./PersonCard";
+import { unitOf, type Person } from "./PersonCard";
 
 /**
  * A committee as a plain list, one person a row: the name, the post with the place of work, and the phone. For
@@ -19,6 +19,7 @@ export default function OfficeList({ people, lang, callLabel, columns = false }:
               <span className="font-semibold text-brand">{pick(lang, p.designationEn, p.designationHi, p.designationI18n?.name)}</span>
               {p.placeLabel && <span className="text-muted"> · {p.placeLabel}</span>}
             </p>
+            {unitOf(p, lang) && <p className="text-sm leading-snug text-muted">{unitOf(p, lang)}</p>}
           </div>
           {p.phone && (
             <a href={`tel:${p.phone.replace(/\s/g, "")}`} aria-label={`${callLabel} ${p.phone}`} className="-my-2 inline-flex min-h-11 shrink-0 items-center text-sm font-bold tabular-nums hover:text-brand">

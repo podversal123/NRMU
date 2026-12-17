@@ -38,7 +38,7 @@ export default function BranchTable({
 
   return (
     <div className="overflow-hidden rounded-xl border border-line bg-white shadow-[0_2px_10px_-4px_rgba(111,26,23,0.18)]">
-      <div aria-hidden className={`hidden border-b border-line bg-paper/70 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] text-muted ${grid}`}>
+      <div aria-hidden className={`hidden border-b-2 border-brand bg-white px-5 py-2.5 text-[0.95rem] font-bold text-ink ${grid}`}>
         <span className="ps-6">{labels.branch}</span>
         <span>{president}</span>
         <span>{secretary}</span>

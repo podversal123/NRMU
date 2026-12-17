@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import OfficialsPicker from "@/components/OfficialsPicker";
 import PageHero from "@/components/PageHero";
+import PdfButton from "@/components/PdfButton";
 import { getOfficeBearerParts } from "@/lib/content";
 import { isLang } from "@/lib/i18n";
 import { navTitle } from "@/lib/nav";
@@ -21,7 +22,7 @@ export default async function BranchOfficeBearers({ params }: { params: Promise<
   const title = own || t("officials.card.branch");
   return (
     <>
-      <PageHero lang={lang} title={title} sub={t("officials.branch.sub")} crumbs={[{ href: `/${lang}`, label: ui.home }, { href: `/${lang}/officials`, label: parent }, { label: title }]} />
+      <PageHero action={<PdfButton scope={{ kind: "branch" }} lang={lang} label={ui.print} error={ui.errGeneric} />} lang={lang} title={title} sub={t("officials.branch.sub")} crumbs={[{ href: `/${lang}`, label: ui.home }, { href: `/${lang}/officials`, label: parent }, { label: title }]} />
       <div className="mx-auto max-w-wrap px-5 py-10 sm:px-8 sm:py-14">
         <OfficialsPicker
           items={parts.divisions

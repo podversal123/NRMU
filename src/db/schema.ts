@@ -216,7 +216,7 @@ export const searchChips = pgTable("search_chips", {
 
 /* ------------------------------- Admin ------------------------------- */
 
-/** role: super_admin | editor | division_admin */
+/** role: super_admin | editor | division_admin | branch_admin (grievances of one branch only) */
 export const adminUsers = pgTable(
   "admin_users",
   {
@@ -226,6 +226,7 @@ export const adminUsers = pgTable(
     passwordHash: text("password_hash").notNull(),
     role: text("role").notNull().default("editor"),
     divisionId: integer("division_id").references(() => divisions.id, { onDelete: "set null" }),
+    branchId: integer("branch_id").references(() => branches.id, { onDelete: "set null" }),
     active: boolean("active").notNull().default(true),
     failedAttempts: integer("failed_attempts").notNull().default(0),
     lockedUntil: timestamp("locked_until", { withTimezone: true }),
@@ -384,7 +385,10 @@ export const members = pgTable(
     /** Set when an admin gives a temporary password: the member must choose their own at the next sign-in. */
     mustChangePassword: boolean("must_change_password").notNull().default(false),
     status: text("status").notNull().default("pending"), // pending | active | suspended | rejected
-    consentAt: timestamp("consent_at", { withTimezone: true }).notNull(),
+    /** When the person agreed to the privacy terms on the join form. Empty for a member the office added. */
+    consentAt: timestamp("consent_at", { withTimezone: true }),
+    /** A small square picture, kept on our file store. */
+    photoUrl: text("photo_url"),
     approvedBy: integer("approved_by").references(() => adminUsers.id, { onDelete: "set null" }),
     approvedAt: timestamp("approved_at", { withTimezone: true }),
     validUntil: date("valid_until"),
@@ -444,6 +448,16 @@ export const meetings = pgTable(
     /** The Google Meet link and the Google Calendar event it belongs to (made by lib/google-meet.ts). Empty on older meetings, which use the built-in call. */
     meetLink: text("meet_link"),
     meetEventId: text("meet_event_id"),
+    /**
+     * The record of the meeting as it was really held (startsAt / endsAt are what was planned).
+     * recordSource: "site" = the host pressed Start and End; "auto" = filled in from who joined online;
+     * "manual" = typed in afterwards.
+     */
+    actualStart: timestamp("actual_start", { withTimezone: true }),
+    actualEnd: timestamp("actual_end", { withTimezone: true }),
+    recordSource: text("record_source"),
+    /** How many were present, for a meeting whose people are not listed one by one. */
+    headcount: integer("headcount"),
     /** A link pasted by hand (for example a recording made elsewhere). */
     recordingUrl: text("recording_url"),
     minutesUrl: text("minutes_url"),
@@ -460,8 +474,10 @@ export const meetings = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     /** Text in the languages other than English and Hindi (see lib/i18n.ts). */
     i18n: jsonb("i18n").$type<I18n>().notNull().default({}),
+    /** Secret in the one link shared with everybody invited. 64 random hex characters, made by the database. */
+    shareToken: text("share_token").notNull().default(sql`replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')`),
   },
-  (t) => [index("meetings_start_idx").on(t.startsAt.desc()), index("meetings_status_idx").on(t.status, t.startsAt), index("meetings_public_idx").on(t.isPublic, t.typeId, t.startsAt.desc())],
+  (t) => [uniqueIndex("meetings_share_token_idx").on(t.shareToken), index("meetings_start_idx").on(t.startsAt.desc()), index("meetings_status_idx").on(t.status, t.startsAt), index("meetings_public_idx").on(t.isPublic, t.typeId, t.startsAt.desc())],
 );
 
 /** Who is invited, whether they said yes, and whether they came. */
@@ -537,6 +553,7 @@ export const grievances = pgTable(
     email: text("email"),
     employeeId: text("employee_id"),
     divisionId: integer("division_id").references(() => divisions.id, { onDelete: "set null" }),
+    branchId: integer("branch_id").references(() => branches.id, { onDelete: "set null" }),
     typeId: integer("type_id").references(() => grievanceTypes.id, { onDelete: "set null" }),
     subject: text("subject").notNull(),
     details: text("details").notNull(),
@@ -548,6 +565,7 @@ export const grievances = pgTable(
   (t) => [
     index("grievances_status_idx").on(t.status, t.level, t.updatedAt),
     index("grievances_division_idx").on(t.divisionId, t.status),
+    index("grievances_branch_idx").on(t.branchId, t.status),
     index("grievances_mobile_idx").on(t.mobile),
   ],
 );
@@ -830,4 +848,37 @@ export const reels = pgTable(
     i18n: jsonb("i18n").$type<I18n>().notNull().default({}),
   },
   (t) => [uniqueIndex("reels_public_id_idx").on(t.publicId), index("reels_feed_idx").on(t.published, t.sort, t.createdAt.desc())],
+);
+
+/* ----------------- Grievance help and e-magazine payments ----------------- */
+
+/** A common problem and the union's answer to it, offered to a member while they are writing a grievance. */
+export const grievanceAnswers = pgTable("grievance_answers", {
+  id: serial("id").primaryKey(),
+  questionEn: text("question_en").notNull(),
+  questionHi: text("question_hi"),
+  answerEn: text("answer_en").notNull(),
+  answerHi: text("answer_hi"),
+  /** Extra words a member might type (English, Hindi or Hinglish), separated by commas. */
+  keywords: text("keywords").notNull().default(""),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** One e-magazine subscription payment through Razorpay: "created" when checkout opens, "paid" once verified. */
+export const magazineSubscriptions = pgTable(
+  "magazine_subscriptions",
+  {
+    id: serial("id").primaryKey(),
+    memberId: integer("member_id").notNull().references(() => members.id, { onDelete: "cascade" }),
+    amountPaise: integer("amount_paise").notNull(),
+    months: integer("months").notNull(),
+    orderId: text("order_id").notNull().unique(),
+    paymentId: text("payment_id"),
+    status: text("status").notNull().default("created"),
+    startsAt: timestamp("starts_at", { withTimezone: true }),
+    endsAt: timestamp("ends_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("magazine_subscriptions_member_idx").on(t.memberId, t.status, t.endsAt)],
 );

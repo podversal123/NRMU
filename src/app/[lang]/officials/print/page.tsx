@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import PrintNow from "./PrintNow";
+import PdfButton from "@/components/PdfButton";
 import { getOfficeBearerParts, type OfficePerson } from "@/lib/content";
 import { isLang, prerenderLocales, type Lang } from "@/lib/i18n";
 import { navTitle } from "@/lib/nav";
@@ -38,7 +38,7 @@ export default async function PrintOfficials({ params }: { params: Promise<{ lan
     <div className="mx-auto max-w-3xl px-5 py-8 print:max-w-none print:px-0 print:py-0">
       <div className="mb-6 flex items-center justify-between gap-4 print:hidden">
         <Link href={`/${lang}/officials`} className="inline-flex min-h-11 items-center font-medium text-brand">← {title}</Link>
-        <PrintNow label={ui.print} />
+        <PdfButton scope={{ kind: "all" }} lang={lang} label={ui.print} error={ui.errGeneric} />
       </div>
       <h1 className="font-display text-2xl font-bold">{t("org.name")}: {title}</h1>
       <h2 className="mb-2 mt-6 text-lg font-bold text-brand">{t("officials.card.central")}</h2>

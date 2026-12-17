@@ -272,6 +272,17 @@ export default function Header({
         </li>
       );
     });
+  // the phone menu shows everything under a section, indented level by level
+  const drawerItems = (items: Child[]): React.ReactNode =>
+    items.map((g) => (
+      <li key={g.href}>
+        <Link href={full(g.href)} onClick={() => setOpen(false)} className="block py-2 text-light/70">
+          {g.label}
+        </Link>
+        {/* one level more only under a page section (a wing committee); a division's long branch list stays out */}
+        {g.href.includes("#") && !!g.children?.length && <ul className="ps-4">{drawerItems(g.children)}</ul>}
+      </li>
+    ));
   const sizeBtn = "grid h-[44px] min-w-[44px] place-items-center px-1 text-xs font-semibold text-light/85 hover:text-signal lg:h-6 lg:min-w-6";
   const locale = intlLocale(lang);
   const dateText = now ? new Intl.DateTimeFormat(locale, { dateStyle: "full", timeZone: "Asia/Kolkata" }).format(now) : "";
@@ -484,17 +495,7 @@ export default function Header({
                               <Link href={full(c.href)} onClick={() => setOpen(false)} className="block py-2 text-light/80">
                                 {c.label}
                               </Link>
-                              {!!c.children?.length && (
-                                <ul className="ps-4">
-                                  {c.children.map((g) => (
-                                    <li key={g.href}>
-                                      <Link href={full(g.href)} onClick={() => setOpen(false)} className="block py-2 text-light/70">
-                                        {g.label}
-                                      </Link>
-                                    </li>
-                                  ))}
-                                </ul>
-                              )}
+                              {!!c.children?.length && <ul className="ps-4">{drawerItems(c.children)}</ul>}
                             </li>
                           ))}
                         </ul>

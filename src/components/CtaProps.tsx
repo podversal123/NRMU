@@ -1,56 +1,6 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-
-/**
- * Grievance card: a sealed envelope. Hovering the card lifts the flap a little; a click opens it (the flap turns
- * over, the seal fades) and a letter rises out above the card, linking to the grievance form. A second click,
- * Escape or a click elsewhere closes it again.
- */
-export function GrievanceEnvelope({ href, title, short }: { href: string; title: string; short: string }) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => {
-      if (!box.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("pointerdown", away);
-    document.addEventListener("keydown", esc);
-    return () => {
-      document.removeEventListener("pointerdown", away);
-      document.removeEventListener("keydown", esc);
-    };
-  }, [open]);
-
-  return (
-    <div ref={box} className={`env ${open ? "is-open" : ""}`}>
-      <span aria-hidden className="env-back" />
-      <Link href={href} className="env-letter" inert={!open} tabIndex={open ? 0 : -1}>
-        <span className="flex items-center gap-1.5">
-          <Image src="/logo.jpg" alt="" width={22} height={22} className="h-[1.35rem] w-[1.35rem] rounded-full" />
-          <b className="text-[0.62rem] font-extrabold tracking-[0.12em] text-brand-deep">{short}</b>
-        </span>
-        <span aria-hidden className="env-lines" />
-        <span className="env-cta">
-          {title}
-          <span aria-hidden>→</span>
-        </span>
-      </Link>
-      <span aria-hidden className="env-front" />
-      <span aria-hidden className="env-flap">
-        <span className="env-seal">
-          <Image src="/logo.jpg" alt="" width={26} height={26} className="h-full w-full rounded-full" />
-        </span>
-      </span>
-      <button type="button" className="env-hit" aria-expanded={open} aria-label={title} onClick={() => setOpen((o) => !o)} />
-    </div>
-  );
-}
+import { useEffect, useRef } from "react";
 
 /**
  * A small train on the rails at the bottom of an action card: a steam engine with smoke on the grievance card, an
@@ -144,33 +94,5 @@ export function TrackTrain({ kind }: { kind: "steam" | "electric" }) {
         )}
       </span>
     </span>
-  );
-}
-
-/**
- * Join card: a leather pocket with an NRMU membership card tucked in. Hovering (or focusing) the join card slides
- * the membership card up out of the pocket; on touch screens it already peeks out. Purely decorative: the join
- * button covers the whole card.
- */
-export function MemberPocket({ short, name, cardTitle, city }: { short: string; name: string; cardTitle: string; city: string }) {
-  return (
-    <div aria-hidden className="pocket">
-      <span className="pocket-card">
-        <span className="flex items-center gap-2 px-[9%] pt-[11%]">
-          <Image src="/logo.jpg" alt="" width={30} height={30} className="h-[1.9rem] w-[1.9rem] shrink-0 rounded-full ring-1 ring-signal" />
-          <span className="min-w-0 leading-none">
-            <b className="hang-foil block text-[1.05rem] font-extrabold tracking-[0.08em]">{short}</b>
-            <span className="mt-[3px] block truncate text-[0.42rem] font-semibold uppercase tracking-[0.08em] text-white/85">{name}</span>
-          </span>
-        </span>
-        <span className="pocket-band">
-          <span className="min-w-0 truncate">{cardTitle}</span>
-          <span className="shrink-0 whitespace-nowrap">{city}</span>
-        </span>
-      </span>
-      <span className="pocket-front">
-        <b>{short}</b>
-      </span>
-    </div>
   );
 }

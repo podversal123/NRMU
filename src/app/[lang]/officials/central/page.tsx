@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import PageHero from "@/components/PageHero";
+import PdfButton from "@/components/PdfButton";
 import PersonCard from "@/components/PersonCard";
 import { getOfficeBearerParts } from "@/lib/content";
 import { isLang } from "@/lib/i18n";
@@ -19,7 +20,7 @@ export default async function CentralOfficeBearers({ params }: { params: Promise
   const title = own || setting(s, "officials.card.central", lang);
   return (
     <>
-      <PageHero
+      <PageHero action={<PdfButton scope={{ kind: "central" }} lang={lang} label={ui.print} error={ui.errGeneric} />}
         lang={lang}
         title={title}
         sub={setting(s, "officials.central.sub", lang)}

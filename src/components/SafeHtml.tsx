@@ -1,5 +1,6 @@
 import sanitizeHtml from "sanitize-html";
 import { cacheLife } from "next/cache";
+import { viewUrl } from "@/lib/download";
 import { getSettings } from "@/lib/queries";
 import { noEmDash } from "@/lib/text";
 
@@ -42,7 +43,7 @@ export async function cleanHtml(html: string, goneHosts = "") {
         tagName: tag,
         attribs: {
           ...attribs,
-          ...(attribs.href ? { href: toHttps(attribs.href) } : {}),
+          ...(attribs.href ? { href: viewUrl(toHttps(attribs.href)) } : {}),
           target: "_blank",
           rel: "noopener noreferrer",
         },

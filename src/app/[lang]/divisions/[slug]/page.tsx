@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import PageFallback from "@/components/PageFallback";
 import type { Metadata } from "next";
 import PageHero from "@/components/PageHero";
+import PdfButton from "@/components/PdfButton";
 import BranchTable from "@/components/BranchTable";
 import BranchTarget from "@/components/BranchTarget";
 import OfficeList from "@/components/OfficeList";
@@ -47,7 +48,7 @@ async function DivisionPageContent({ params }: Props) {
 
   return (
     <>
-      <PageHero
+      <PageHero action={<PdfButton scope={{ kind: "division", slug }} lang={lang} label={ui.print} error={ui.errGeneric} />}
         lang={lang}
         title={name}
         sub={pick(lang, data.division.descriptionEn, data.division.descriptionHi, data.division.i18n?.description) || undefined}

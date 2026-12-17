@@ -36,7 +36,7 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "SAMEORIGIN" }, // no other site can show ours inside a frame (click-jacking)
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           // Camera and microphone are left alone on purpose: the video call needs them. Features the site never uses are switched off.
-          { key: "Permissions-Policy", value: "geolocation=(), payment=(), usb=(), interest-cohort=()" },
+          { key: "Permissions-Policy", value: 'geolocation=(), payment=(self "https://api.razorpay.com" "https://checkout.razorpay.com"), usb=(), interest-cohort=()' },
         ],
       },
     ];

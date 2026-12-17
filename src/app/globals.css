@@ -149,7 +149,7 @@ html[data-orders-pending] .orders-list { opacity: 0.45; pointer-events: none; }
 .reveal[data-armed][data-shown] li { animation: reveal-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
 
 /* Home page action cards (grievance, join): lift on hover, arrow nudges, badge glows */
-/* the cards themselves stay put on hover; the envelope, the pocket and the arrow do the moving */
+/* the cards themselves stay put on hover; the arrow does the moving */
 .act-card { box-shadow: 0 1px 0 rgba(21, 22, 26, 0.06), 0 18px 32px -26px rgba(21, 22, 26, 0.6); }
 .act-mark { transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .act-card:hover .act-mark { transform: rotate(-8deg) scale(1.06); }
@@ -245,146 +245,6 @@ html:has(.file-panel[open]) { overflow: hidden; }
   75% { opacity: 1; }
   100% { transform: translateX(calc(var(--dir) * 125%)) translateY(10px) rotate(calc(var(--dir) * 18deg)); opacity: 0; }
 }
-
-/* Home page action cards, top right: the grievance envelope and the membership card pocket (src/components/CtaProps.tsx).
-   Both only move when the visitor hovers or clicks, so they also run for people who prefer less motion. */
-/* they sit across the card's top edge, clear of the heading */
-.env, .pocket { --w: 8.5rem; position: absolute; right: 1.5rem; top: -1.25rem; z-index: 10; width: var(--w); }
-@media (min-width: 640px) { .env, .pocket { --w: 10.5rem; right: 2.25rem; top: -1.5rem; } }
-
-.env { aspect-ratio: 3 / 2; perspective: 700px; filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.45)); }
-.env-back, .env-front, .env-flap, .env-hit { position: absolute; inset: 0; }
-.env-back { border-radius: 5px; background: #cdb68a; }
-.env-letter {
-  position: absolute;
-  inset: 7% 7% 6%;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  padding: 0.55rem 0.6rem;
-  border-radius: 3px;
-  background: #fffdf6;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08), 0 6px 14px -6px rgba(0, 0, 0, 0.35);
-  transform: translateY(0);
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.env-lines { /* handwriting lines on the letter */
-  flex: 1;
-  background: repeating-linear-gradient(180deg, transparent 0 0.42rem, rgba(111, 26, 23, 0.16) 0.42rem calc(0.42rem + 1px));
-}
-.env-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
-  border-radius: 99px;
-  padding: 0.3rem 0.6rem;
-  font-size: 0.66rem;
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--ink);
-  background: var(--gold);
-  transition: background 0.2s;
-}
-.env-letter:hover .env-cta { background: var(--gold-soft); }
-.env-front { /* the pocket of the envelope, cut in a V at the top */
-  z-index: 3;
-  border-radius: 5px;
-  background:
-    linear-gradient(to top right, transparent 49.5%, rgba(0, 0, 0, 0.07) 50%) left / 50% 100% no-repeat,
-    linear-gradient(to top left, transparent 49.5%, rgba(0, 0, 0, 0.07) 50%) right / 50% 100% no-repeat,
-    #e8d6ae;
-  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
-}
-.env-flap {
-  z-index: 4;
-  height: 60%;
-  bottom: auto;
-  transform-origin: 50% 0;
-  transform: rotateX(0deg);
-  /* closing: the letter goes down first, then the flap folds back over it */
-  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.28s, z-index 0s 0.52s;
-}
-.env-flap::before { content: ""; position: absolute; inset: 0; border-radius: 5px 5px 0 0; background: linear-gradient(180deg, #e2cd9f, #d5bd8c); clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.env-seal { /* wax seal with the logo at the tip of the flap */
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  width: 1.7rem;
-  height: 1.7rem;
-  padding: 3px;
-  border-radius: 99px;
-  background: radial-gradient(circle at 35% 30%, #b8322b, var(--oxblood) 60%, #4e100d);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.3);
-  transform: translate(-50%, -78%);
-  transition: opacity 0.25s, transform 0.35s;
-}
-.env-hit { z-index: 6; border-radius: 5px; cursor: pointer; }
-.env-hit:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
-/* a hover on the card lifts the flap a little, inviting the click */
-.act-card:hover .env:not(.is-open) .env-flap { transform: rotateX(28deg); transition-delay: 0s; }
-.act-card:hover .env:not(.is-open) .env-letter { transform: translateY(-7%); }
-/* open: the flap turns over and drops behind, the seal fades, then the letter rises out above the card */
-.env.is-open .env-flap { z-index: 1; transform: rotateX(180deg); transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s 0.25s; }
-.env.is-open .env-seal { opacity: 0; transform: translate(-50%, -78%) scale(0.6); }
-.env.is-open .env-letter { z-index: 7; transform: translateY(-64%) rotate(-4deg); transition: transform 0.75s cubic-bezier(0.2, 1.25, 0.3, 1) 0.3s, z-index 0s 0.6s; }
-.env.is-open .env-hit { inset: 25% 0 0; }
-
-.pocket { aspect-ratio: 3 / 2; }
-.pocket-card {
-  position: absolute;
-  left: 6%;
-  right: 6%;
-  bottom: 18%;
-  z-index: 1;
-  aspect-ratio: 86 / 54;
-  overflow: hidden;
-  border-radius: 0.45rem;
-  background: #000;
-  box-shadow: 0 0 0 1px rgba(230, 211, 162, 0.45), 0 12px 20px -10px rgba(0, 0, 0, 0.8);
-  transform: translateY(22%) rotate(-3deg);
-  transition: transform 0.7s cubic-bezier(0.2, 1.3, 0.3, 1);
-}
-.pocket-card::after { /* sheen that crosses the card as it slides out */
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.2) 48%, transparent 58%) 100% 0 / 250% 100%;
-  transition: background-position 0.9s 0.15s;
-}
-.pocket-band {
-  position: absolute;
-  inset: auto 9% 9%;
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding-top: 0.25rem;
-  border-top: 1px solid rgba(200, 164, 90, 0.45);
-  font-size: 0.36rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--gold-soft);
-}
-.pocket-front { /* stitched leather pocket */
-  position: absolute;
-  inset: 34% 0 0;
-  z-index: 2;
-  display: grid;
-  place-items: end center;
-  padding-bottom: 0.55rem;
-  border-radius: 0.35rem 0.35rem 0.9rem 0.9rem;
-  background:
-    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.12), transparent 60%),
-    linear-gradient(180deg, #5c1411, #3b0c0a);
-  box-shadow: 0 14px 22px -10px rgba(0, 0, 0, 0.7), inset 0 2px 0 rgba(255, 255, 255, 0.12), inset 0 -3px 6px rgba(0, 0, 0, 0.35);
-}
-.pocket-front::before { content: ""; position: absolute; inset: 0.4rem; border: 1px dashed rgba(200, 164, 90, 0.55); border-radius: 0.2rem 0.2rem 0.6rem 0.6rem; }
-.pocket-front b { position: relative; font-size: 0.6rem; font-weight: 800; letter-spacing: 0.3em; color: rgba(230, 211, 162, 0.7); }
-.act-card:hover .pocket-card, .act-card:focus-within .pocket-card { transform: translateY(-62%) rotate(-8deg) scale(1.04); }
-.act-card:hover .pocket-card::after, .act-card:focus-within .pocket-card::after { background-position: -50% 0; }
-@media (hover: none) { .pocket-card { transform: translateY(-30%) rotate(-6deg); } }
 
 /* Action card buttons, shaped like a railway ticket: the label, a perforated tear line with two notches cut out of
    the edges (filled with the card colour, --notch), and a stub with the arrow. A solid lower edge makes it a key you
@@ -593,6 +453,36 @@ html:has(.file-panel[open]) { overflow: hidden; }
 }
 
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+/* Every box one types or picks in shows focus with its own border only: no second ring around it. A field with no
+   focus border of its own takes the brand colour. Tick boxes and buttons keep the ring above. */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="button"], [type="submit"], [type="reset"]), textarea, select, [role="combobox"]):focus-visible { outline: none; }
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="button"], [type="submit"], [type="reset"]), textarea, select, [role="combobox"]):not([class*="focus:border"]):focus-visible { border-color: var(--oxblood); }
+/* The site's tick box, in place of the browser's own. */
+@layer base {
+  input[type="checkbox"] {
+    appearance: none;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 2px solid #b9b4a8;
+    border-radius: 0.375rem;
+    background: #ffffff center / 85% no-repeat;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+  input[type="checkbox"]:hover { border-color: var(--oxblood); }
+  input[type="checkbox"]:checked {
+    border-color: var(--oxblood);
+    background-color: var(--oxblood);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 5 5 9-10'/%3E%3C/svg%3E");
+  }
+  input[type="checkbox"]:disabled { cursor: not-allowed; opacity: 0.5; }
+  /* on the dark sign-in card the tick is gold */
+  input[type="checkbox"].check-gold:hover, input[type="checkbox"].check-gold:checked { border-color: var(--gold); }
+  input[type="checkbox"].check-gold:checked { background-color: var(--gold); }
+  /* Windows high contrast draws no backgrounds, so the system's own box is left in place there */
+  @media (forced-colors: active) { input[type="checkbox"] { appearance: auto; } }
+}
 /* a text field whose surrounding box already shows focus (its border darkens) */
 .field-bare:focus-visible { outline: none; }
 
@@ -608,7 +498,7 @@ html:has(.file-panel[open]) { overflow: hidden; }
 .prose-nrmu img { max-width: 100%; height: auto; }
 .prose-nrmu table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
 .prose-nrmu td, .prose-nrmu th { border: 1px solid var(--line); padding: 0.5rem 0.75rem; vertical-align: top; }
-.prose-nrmu th { background: var(--paper); text-align: left; }
+.prose-nrmu th { background: #fff; text-align: left; font-weight: 700; color: var(--ink); border-bottom: 2px solid var(--oxblood); }
 .prose-nrmu blockquote { border-left: 3px solid var(--gold); padding-left: 1rem; color: var(--muted); }
 
 /* Footer photo drifts in very slowly */
@@ -627,6 +517,8 @@ html:has(.file-panel[open]) { overflow: hidden; }
 /* Printing a page: only the content, without the menu, the footer or the buttons. The membership card keeps its colours. */
 @media print {
   .print-chrome, .no-print { display: none !important; }
+  /* the NRMU logo, faint, in the middle of every printed page (a fixed box repeats on each one) */
+  body::after { content: ""; position: fixed; inset: 0; z-index: 9999; pointer-events: none; background: url("/watermark.png") center / 60% no-repeat; background-size: min(60vw, 60vh); opacity: 0.1; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .print-card { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
@@ -651,6 +543,14 @@ html:has(.file-panel[open]) { overflow: hidden; }
 .fly-scroll::-webkit-scrollbar-track { background: transparent; }
 .fly-scroll::-webkit-scrollbar-thumb { background: rgba(21, 22, 26, 0.28); border-radius: 99px; }
 .fly-scroll::-webkit-scrollbar-button { display: none; }
+/* the admin side menu: a hair-thin bar on the dark, in place of the wide white one */
+@supports not selector(::-webkit-scrollbar) {
+  .side-scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.22) transparent; }
+}
+.side-scroll::-webkit-scrollbar { width: 4px; }
+.side-scroll::-webkit-scrollbar-track { background: transparent; }
+.side-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 99px; }
+.side-scroll::-webkit-scrollbar-button { display: none; }
 @keyframes live-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 .live-dot { animation: live-dot 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }

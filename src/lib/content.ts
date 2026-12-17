@@ -188,6 +188,13 @@ export type OfficePerson = {
   addressEn: string | null;
   phone: string | null;
   photoUrl: string | null;
+  /** The unit the person belongs to, shown under the post; central office bearers have none. */
+  divisionEn?: string | null;
+  divisionHi?: string | null;
+  divisionI18n?: I18n | null;
+  branchEn?: string | null;
+  branchHi?: string | null;
+  branchI18n?: I18n | null;
 };
 
 /**
@@ -220,13 +227,21 @@ export async function getOfficeBearerParts() {
         addressEn: officeBearers.addressEn,
         phone: officeBearers.phone,
         photoUrl: officeBearers.photoUrl,
+        divisionEn: divisions.nameEn,
+        divisionHi: divisions.nameHi,
+        divisionI18n: divisions.i18n,
+        branchEn: schema.branches.nameEn,
+        branchHi: schema.branches.nameHi,
+        branchI18n: schema.branches.i18n,
       })
       .from(officeBearers)
       .leftJoin(designations, eq(designations.id, officeBearers.designationId))
+      .leftJoin(divisions, eq(divisions.id, officeBearers.divisionId))
+      .leftJoin(schema.branches, eq(schema.branches.id, officeBearers.branchId))
       .where(eq(officeBearers.active, true))
       .orderBy(asc(designations.sort), asc(officeBearers.sort), asc(officeBearers.id)),
   ]);
-  const strip = ({ id, scope, nameEn, nameHi, i18n, designationEn, designationHi, designationI18n, placeLabel, addressEn, phone, photoUrl }: (typeof people)[number]): OfficePerson => ({ id, scope, nameEn, nameHi, i18n, designationEn, designationHi, designationI18n, placeLabel, addressEn, phone, photoUrl });
+  const strip = ({ id, scope, nameEn, nameHi, i18n, designationEn, designationHi, designationI18n, placeLabel, addressEn, phone, photoUrl, divisionEn, divisionHi, divisionI18n, branchEn, branchHi, branchI18n }: (typeof people)[number]): OfficePerson => ({ id, scope, nameEn, nameHi, i18n, designationEn, designationHi, designationI18n, placeLabel, addressEn, phone, photoUrl, divisionEn, divisionHi, divisionI18n, branchEn, branchHi, branchI18n });
   return {
     central: people.filter((p) => p.scope === "central").map(strip),
     divisions: divs.map((d) => ({
@@ -267,9 +282,17 @@ export async function getDivisionDetail(slug: string) {
         addressEn: officeBearers.addressEn,
         phone: officeBearers.phone,
         photoUrl: officeBearers.photoUrl,
+        divisionEn: divisions.nameEn,
+        divisionHi: divisions.nameHi,
+        divisionI18n: divisions.i18n,
+        branchEn: schema.branches.nameEn,
+        branchHi: schema.branches.nameHi,
+        branchI18n: schema.branches.i18n,
       })
       .from(officeBearers)
       .leftJoin(designations, eq(designations.id, officeBearers.designationId))
+      .leftJoin(divisions, eq(divisions.id, officeBearers.divisionId))
+      .leftJoin(schema.branches, eq(schema.branches.id, officeBearers.branchId))
       .where(and(eq(officeBearers.divisionId, d.id), eq(officeBearers.active, true)))
       .orderBy(asc(designations.sort), asc(officeBearers.sort), asc(officeBearers.id)),
     db.select().from(schema.branches).where(eq(schema.branches.divisionId, d.id)).orderBy(asc(schema.branches.sort)),
@@ -415,7 +438,7 @@ export async function getPublicMeetingTypes(): Promise<PublicMeetingType[]> {
   const rows = await getDb().execute(sql`
     select t.id, t.name_en as "nameEn", t.name_hi as "nameHi", t.i18n, t.parent_id as "parentId",
            (select count(*)::int from meetings m where m.type_id = t.id and m.is_public and m.status <> 'cancelled') as count
-    from meeting_types t where t.active and t.show_public order by t.sort, t.id`);
+    from meeting_types t where t.active and t.show_public order by (t.name_en = 'Other'), t.sort, t.id`);
   return rowsOf<PublicMeetingType>(rows);
 }
 
@@ -558,9 +581,9 @@ export async function getCommittee(wing: "women" | "youth"): Promise<CommitteePe
   const rows = await getDb().execute(sql`
     select c.id, c.name_en as "nameEn", c.name_hi as "nameHi", c.designation_en as "designationEn", c.designation_hi as "designationHi",
            c.i18n, jsonb_build_object('name', c.i18n->'designation') as "designationI18n",
-           c.branch_name as "placeLabel", null::text as "addressEn", c.phone, c.photo_url as "photoUrl",
+           null::text as "placeLabel", null::text as "addressEn", c.phone, c.photo_url as "photoUrl",
            c.division_id as "divisionId", d.name_en as "divisionEn", d.name_hi as "divisionHi", d.i18n as "divisionI18n",
-           c.branch_name as "branchName"
+           c.branch_name as "branchName", c.branch_name as "branchEn"
     from committee_members c left join divisions d on d.id = c.division_id
     where c.wing = ${wing} and c.active
     order by (c.division_id is not null), d.sort nulls first, (c.branch_name is not null), c.sort, c.id`);

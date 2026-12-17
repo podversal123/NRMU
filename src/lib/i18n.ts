@@ -78,7 +78,9 @@ export const UI_KEYS = [
   "gSubject", "gDetails", "gType", "gTypePick", "gSubmit", "gThanksTitle", "gThanksText", "gTicket", "gKeepTicket",
   "gTrackTitle", "gTrackText", "gTrackButton", "gNotFound", "gStatus", "gLevel", "gTimeline", "gOpenForm",
   "gStatus_open", "gStatus_in_progress", "gStatus_resolved", "gStatus_closed", "errSubject", "errDetails", "errTicket",
-  "gSecContact", "gSecDetails",
+  "gSecContact", "gSecDetails", "gHelpTitle", "gHelpMine", "gHelpAnswers", "gHelpOrders", "gHelpSolved", "gHelpSolvedText",
+  // e-magazine subscription
+  "magLocked", "magSubscribe", "magSignIn", "magActive", "magError",
   // portal layout
   "lastUpdated", "visitors", "print", "share", "copied", "sitemapTitle", "backToTop", "newTab",
   // footer contact details

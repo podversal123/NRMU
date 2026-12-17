@@ -5,8 +5,8 @@
     "group": "grievance"
   },
   "grievance.sub": {
-    "en": "Tell us your problem. It goes to your division first and is passed on automatically if it is not acted upon in time.",
-    "hi": "अपनी समस्या बताइए। शिकायत पहले आपके मंडल को जाती है और समय पर कार्यवाही न होने पर अपने-आप आगे भेज दी जाती है।",
+    "en": "Tell us your problem. It goes to your branch first and is passed on automatically if it is not acted upon in time.",
+    "hi": "अपनी समस्या बताइए। शिकायत पहले आपकी शाखा को जाती है और समय पर कार्यवाही न होने पर अपने-आप आगे भेज दी जाती है।",
     "group": "grievance"
   },
   "grievance.ticket_prefix": {
@@ -473,5 +473,15 @@
     "en": "120",
     "hi": "120",
     "group": "feed"
+  },
+  "config.emagazine.price": {
+    "en": "",
+    "hi": "",
+    "group": "config"
+  },
+  "config.emagazine.months": {
+    "en": "12",
+    "hi": "",
+    "group": "config"
   }
 }

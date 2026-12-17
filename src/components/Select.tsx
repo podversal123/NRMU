@@ -24,6 +24,7 @@ export default function Select({
   submitOnChange = false,
   clearable = true,
   disabled = false,
+  required = false,
   className = "",
 }: {
   id?: string;
@@ -41,6 +42,8 @@ export default function Select({
   clearable?: boolean;
   /** also disabled on its own while there are no options, e.g. branches before a division is picked */
   disabled?: boolean;
+  /** the browser then stops the form while nothing is chosen */
+  required?: boolean;
   className?: string;
 }) {
   const auto = useId();
@@ -59,6 +62,18 @@ export default function Select({
   const hidden = useRef<HTMLInputElement>(null);
   const typed = useRef({ text: "", at: 0 });
 
+  // a form that resets itself after saving puts the dropdown back too, as it does a plain select
+  useEffect(() => {
+    const form = wrap.current?.closest("form");
+    if (!form) return;
+    const reset = () => setInner(defaultValue);
+    form.addEventListener("reset", reset);
+    return () => form.removeEventListener("reset", reset);
+  }, [defaultValue]);
+
+  // inside a table that scrolls sideways the list would be cut off, so there it is pinned to the window instead
+  const [pin, setPin] = useState<React.CSSProperties>();
+
   const selected = all.find((o) => o.value === current);
   const parents = new Set(all.filter((o) => o.parent).map((o) => o.parent as string));
   const visible = all.filter((o) => !o.parent || expanded.has(o.parent));
@@ -70,6 +85,12 @@ export default function Select({
   );
 
   const openList = () => {
+    let clipped = false;
+    for (let p = wrap.current?.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (getComputedStyle(p).overflowX !== "visible") clipped = true;
+    }
+    const r = wrap.current?.getBoundingClientRect();
+    setPin(clipped && r ? { position: "fixed", top: r.bottom + 6, left: r.left, right: "auto", minWidth: r.width, marginTop: 0 } : undefined);
     // start with the chosen option's branch open
     const start = new Set(expanded);
     if (selected?.parent) start.add(selected.parent);
@@ -105,17 +126,25 @@ export default function Select({
     const off = (e: PointerEvent) => {
       if (!wrap.current?.contains(e.target as Node)) setOpen(false);
     };
+    // a pinned list does not move with the page, so scrolling away closes it
+    const away = (e: Event) => {
+      if (pin && e.target !== list.current) setOpen(false);
+    };
     document.addEventListener("pointerdown", off);
-    return () => document.removeEventListener("pointerdown", off);
-  }, [open]);
+    window.addEventListener("scroll", away, true);
+    return () => {
+      document.removeEventListener("pointerdown", off);
+      window.removeEventListener("scroll", away, true);
+    };
+  }, [open, pin]);
 
   // the list always opens below the field; if it would run past the bottom of the window, scroll the page just
   // enough to show all of it (opening upwards would slide it under the sticky header)
   useEffect(() => {
-    if (!open || !list.current) return;
+    if (!open || !list.current || pin) return;
     const over = list.current.getBoundingClientRect().bottom - window.innerHeight + 16;
     if (over > 0) window.scrollBy({ top: over });
-  }, [open]);
+  }, [open, pin]);
 
   // keep the highlighted option in view
   useEffect(() => {
@@ -162,7 +191,7 @@ export default function Select({
 
   return (
     <div ref={wrap} className="relative">
-      {name && <input ref={hidden} type="hidden" name={name} value={current} />}
+      {name && !required && <input ref={hidden} type="hidden" name={name} value={current} disabled={disabled} />}
       <button
         id={buttonId}
         type="button"
@@ -183,11 +212,18 @@ export default function Select({
         </svg>
       </button>
 
+      {/* a hidden input is never checked by the browser, so a required choice uses an unseen text box, placed
+          after the button so that a click on the label still reaches the button */}
+      {name && required && (
+        <input ref={hidden} name={name} value={current} onChange={() => {}} required disabled={disabled} tabIndex={-1} aria-hidden className="pointer-events-none absolute bottom-0 left-4 h-px w-px opacity-0" />
+      )}
+
       {open && (
         <ul
           ref={list}
           id={listId}
           role="listbox"
+          style={pin}
           aria-labelledby={buttonId}
           onPointerLeave={(e) => {
             if (e.pointerType === "mouse") setActive(-1);

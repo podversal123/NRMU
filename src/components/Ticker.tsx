@@ -14,7 +14,7 @@ export default function Ticker({ label, items }: { label: string; items: TickerI
       {items.map((it) => (
         <li key={it.href} className="flex shrink-0 items-center">
           <Link href={it.href} tabIndex={hidden ? -1 : undefined} className="inline-flex min-h-11 items-center gap-2 px-5 text-[0.95rem] hover:text-brand hover:underline">
-            <span className="rounded-sm bg-paper px-2 py-0.5 text-[0.8rem] font-semibold text-brand">{it.date}</span>
+            <span className="rounded-full border border-brand bg-white px-3 py-0.5 text-[0.8rem] font-semibold text-brand">{it.date}</span>
             <span>{it.text}</span>
           </Link>
           <span aria-hidden className="h-1.5 w-1.5 rotate-45 bg-signal" />

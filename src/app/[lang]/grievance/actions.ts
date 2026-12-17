@@ -3,9 +3,11 @@
 import { and, asc, eq, gte, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { getGrievanceTypes } from "@/lib/content";
+import { findHelp, type Help } from "@/lib/grievance-help";
+import { getMember } from "@/lib/member-auth";
 import { isLang, type UiKey } from "@/lib/i18n";
 import { clientKey, tooMany } from "@/lib/rate-limit";
-import { getSettings, setting } from "@/lib/queries";
+import { getBranches, getSettings, setting } from "@/lib/queries";
 
 const clean = (v: FormDataEntryValue | null, max: number) => String(v ?? "").trim().slice(0, max);
 const normMobile = (v: string) => v.replace(/[\s-]/g, "").replace(/^(\+91|91|0)(?=\d{10}$)/, "");
@@ -19,16 +21,21 @@ export async function submitGrievance(_prev: SubmitState, form: FormData): Promi
   const mobile = normMobile(clean(form.get("mobile"), 20));
   const email = clean(form.get("email"), 160);
   const divisionId = Number(clean(form.get("division"), 10)) || null;
+  const branchId = Number(clean(form.get("branch"), 10)) || null;
   const typeId = Number(clean(form.get("type"), 10)) || null;
   const subject = clean(form.get("subject"), 200);
   const details = clean(form.get("details"), 4000);
-  const values = { name, mobile, email, division: divisionId ? String(divisionId) : "", type: typeId ? String(typeId) : "", subject, details };
+  const values = { name, mobile, email, division: divisionId ? String(divisionId) : "", branch: branchId ? String(branchId) : "", type: typeId ? String(typeId) : "", subject, details };
 
   if (await tooMany("grievance-ip", await clientKey(), 20, 3600)) return { error: "errLimit", values };
   if (name.length < 2) return { error: "errName", values };
   if (!/^[6-9]\d{9}$/.test(mobile)) return { error: "errMobile", values };
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "errEmail", values };
   if (!divisionId) return { error: "errDivision", values };
+  // the branch must be one of that division's; only a division without branches needs none
+  const branches = (await getBranches()).filter((b) => b.divisionId === divisionId);
+  if (branches.length ? !branches.some((b) => b.id === branchId) : branchId) return { error: "memErrBranch", values };
+  const level = branchId ? 0 : 1;
   // a type is needed whenever the admin has set some up; with none there is nothing to choose
   if (!typeId && (await getGrievanceTypes()).length > 0) return { error: "errType", values };
   if (subject.length < 3) return { error: "errSubject", values };
@@ -51,17 +58,30 @@ export async function submitGrievance(_prev: SubmitState, form: FormData): Promi
       const ticket = `${prefix}-${stamp}-${String(Math.floor(10000 + Math.random() * 90000))}`;
       const inserted = await db
         .insert(schema.grievances)
-        .values({ ticket, name, mobile, email: email || null, divisionId, typeId, subject, details })
+        .values({ ticket, name, mobile, email: email || null, divisionId, branchId, level, typeId, subject, details })
         .onConflictDoNothing({ target: schema.grievances.ticket })
         .returning({ id: schema.grievances.id });
       if (inserted.length) {
-        await db.insert(schema.grievanceEvents).values({ grievanceId: inserted[0].id, kind: "created", value: "1", public: true });
+        await db.insert(schema.grievanceEvents).values({ grievanceId: inserted[0].id, kind: "created", value: String(level), public: true });
         return { ok: true, ticket };
       }
     }
     return { error: "errGeneric", values };
   } catch {
     return { error: "errGeneric", values };
+  }
+}
+
+/** Suggestions for what is typed so far. A member's own grievances are looked up only for the signed-in member. */
+export async function suggestHelp(text: string, lang: string): Promise<Help> {
+  const none: Help = { mine: [], answers: [], orders: [] };
+  const query = String(text ?? "").slice(0, 1000);
+  if (query.trim().length < 4 || (await tooMany("help-ip", await clientKey(), 200, 600))) return none;
+  try {
+    const member = await getMember();
+    return await findHelp(query, lang === "hi", member?.mobile ?? null);
+  } catch {
+    return none; // suggestions are extra: the form must work without them
   }
 }
 
@@ -106,7 +126,7 @@ export async function trackGrievance(_prev: TrackState, form: FormData): Promise
   // Names are returned in the language of the page the form was sent from.
   const formLang = String(form.get("lang") ?? "");
   const lang = isLang(formLang) ? formLang : "en";
-  const level = (n: number | string | null) => (n ? setting(s, `grievance.level.${n}`, lang) : null);
+  const level = (n: number | string | null) => (n !== null && n !== "" ? setting(s, `grievance.level.${n}`, lang) : null);
 
   return {
     values,

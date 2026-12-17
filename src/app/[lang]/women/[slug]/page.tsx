@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import PageFallback from "@/components/PageFallback";
 import type { Metadata } from "next";
 import PageHero from "@/components/PageHero";
+import PdfButton from "@/components/PdfButton";
 import SafeHtml from "@/components/SafeHtml";
 import { CommitteeSideNav, calmTitle } from "@/components/WingParts";
 import { isLang, prerenderLocales } from "@/lib/i18n";
@@ -22,7 +23,8 @@ const TABLE = [
   // words stay whole inside a cell; a wide table scrolls sideways in its card instead
   "[&_td]:px-3 [&_td]:py-2.5 [&_td]:[overflow-wrap:normal] [&_th]:px-3 [&_th]:py-2.5 [&_th]:[overflow-wrap:normal] [&_td_p]:m-0 [&_th_p]:m-0",
   "[&_tr:nth-child(even)]:bg-paper/60",
-  "[&_th]:!border-brand-deep [&_th]:!bg-brand [&_th]:font-semibold [&_th]:text-white",
+  // header cells: white, bold, maroon line under (the same look as every other table header; set in globals.css)
+  "[&_th]:!bg-white [&_th]:font-bold [&_th]:text-ink",
 ].join(" ");
 
 const cellText = (cell: string) => cell.replace(/<[^>]+>/g, "").replace(/&nbsp;|\s/g, "");
@@ -75,7 +77,7 @@ async function WomenPageDetailContent({ params }: Props) {
   const title = calmTitle(pick(lang, page.titleEn, page.titleHi, page.i18n?.title));
   return (
     <>
-      <PageHero lang={lang} title={title} crumbs={[{ href: `/${lang}`, label: ui.home }, { href: `/${lang}/women`, label: section }, { label: title }]} />
+      <PageHero action={<PdfButton scope={{ kind: "womenPage", slug }} lang={lang} label={ui.print} error={ui.errGeneric} />} lang={lang} title={title} crumbs={[{ href: `/${lang}`, label: ui.home }, { href: `/${lang}/women`, label: section }, { label: title }]} />
       <div className="mx-auto grid max-w-wrap gap-8 px-5 py-10 sm:px-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:py-12">
         <div className="min-w-0 overflow-hidden rounded-lg border border-line bg-white shadow-sm">
           <div className="overflow-x-auto p-3 sm:p-4">

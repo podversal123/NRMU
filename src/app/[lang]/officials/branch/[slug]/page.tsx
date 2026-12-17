@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import BranchTable from "@/components/BranchTable";
 import PageFallback from "@/components/PageFallback";
 import PageHero from "@/components/PageHero";
+import PdfButton from "@/components/PdfButton";
 import { getOfficeBearerParts } from "@/lib/content";
 import { isLang, prerenderLocales } from "@/lib/i18n";
 import { navTitle } from "@/lib/nav";
@@ -42,7 +43,7 @@ async function Content({ params }: Props) {
   const name = pick(lang, d.division.nameEn, d.division.nameHi, d.division.i18n?.name);
   return (
     <>
-      <PageHero
+      <PageHero action={<PdfButton scope={{ kind: "branch", slug }} lang={lang} label={ui.print} error={ui.errGeneric} />}
         lang={lang}
         title={name}
         sub={t("officials.branch.sub")}

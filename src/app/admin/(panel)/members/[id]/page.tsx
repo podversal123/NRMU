@@ -1,3 +1,4 @@
+import Dropdown from "@/components/Dropdown";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { and, asc, eq } from "drizzle-orm";
@@ -8,6 +9,7 @@ import { DeleteButton, SubmitButton } from "../../../SubmitButton";
 import { Card, Field, Notice, PageTitle, inputCls } from "../../../ui";
 import { bulkMembers, deleteMember, saveMember } from "../actions";
 import TempPassword from "./TempPassword";
+import PhotoInput from "@/components/PhotoInput";
 
 // Always depends on the signed-in admin, so it is rendered per request.
 export const instant = false;
@@ -17,6 +19,9 @@ const ERRORS: Record<string, string> = {
   required: "A name and a division are required.",
   email: "That email address does not look right.",
   branch: "The branch must belong to the chosen division.",
+  mobile: "Enter a 10 digit mobile number.",
+  taken: "Another member already has this mobile number.",
+  photo: "That photo could not be used. Choose a JPG or PNG picture.",
 };
 const STATUS: Record<string, string> = { pending: "Waiting for approval", active: "Active", suspended: "Suspended", rejected: "Not approved" };
 
@@ -62,25 +67,26 @@ export default async function MemberAdmin({ params, searchParams }: { params: Pr
         <form action={saveMember}>
           <input type="hidden" name="id" value={m.id} />
           <Card className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div className="sm:col-span-2"><PhotoInput key={m.photoUrl ?? "none"} current={m.photoUrl} label="Photo" remove="Remove photo" error="That file is not a picture." /></div>
             <Field label="Name"><input name="name" required defaultValue={m.name} className={inputCls} /></Field>
-            <Field label="Mobile number" hint="The member signs in with this. It cannot be changed here."><input value={m.mobile} readOnly className={`${inputCls} bg-paper`} /></Field>
+            <Field label="Mobile number" hint="The member signs in with this. Tell them if you change it."><input name="mobile" required inputMode="tel" maxLength={14} defaultValue={m.mobile} className={inputCls} /></Field>
             <Field label="Email"><input name="email" defaultValue={m.email ?? ""} className={inputCls} /></Field>
             <Field label="Division">
-              <select name="divisionId" defaultValue={m.divisionId ?? ""} disabled={admin.role === "division_admin"} className={inputCls}>
+              <Dropdown name="divisionId" defaultValue={m.divisionId ?? ""} disabled={admin.role === "division_admin"} className={inputCls}>
                 {divisions.map((d) => <option key={d.id} value={d.id}>{d.nameEn}</option>)}
-              </select>
+              </Dropdown>
             </Field>
             <Field label="Branch" hint="Only the branches of the division are listed. Save the division first if you change it.">
-              <select name="branchId" defaultValue={m.branchId ?? ""} className={inputCls}>
+              <Dropdown name="branchId" defaultValue={m.branchId ?? ""} className={inputCls}>
                 <option value="">Not set</option>
                 {ownBranches.map((b) => <option key={b.id} value={b.id}>{b.nameEn}</option>)}
-              </select>
+              </Dropdown>
             </Field>
             <Field label="Department">
-              <select name="departmentId" defaultValue={m.departmentId ?? ""} className={inputCls}>
+              <Dropdown name="departmentId" defaultValue={m.departmentId ?? ""} className={inputCls}>
                 <option value="">Not set</option>
                 {departments.map((d) => <option key={d.id} value={d.id}>{d.nameEn}</option>)}
-              </select>
+              </Dropdown>
             </Field>
             <Field label="Designation"><input name="designation" defaultValue={m.designation ?? ""} className={inputCls} /></Field>
             <Field label="Valid until" hint="Leave empty for an ongoing membership."><input type="date" name="validUntil" defaultValue={m.validUntil ?? ""} className={inputCls} /></Field>
@@ -98,7 +104,7 @@ export default async function MemberAdmin({ params, searchParams }: { params: Pr
             </div>
             <dl className="space-y-2 text-sm">
               <div><dt className="text-muted">Registered</dt><dd className="font-medium">{fmtWhen(m.createdAt)}</dd></div>
-              <div><dt className="text-muted">Agreed to the privacy terms</dt><dd className="font-medium">{fmtWhen(m.consentAt)}</dd></div>
+              <div><dt className="text-muted">Agreed to the privacy terms</dt><dd className="font-medium">{m.consentAt ? fmtWhen(m.consentAt) : "Added by the office"}</dd></div>
               {m.approvedAt && <div><dt className="text-muted">Approved</dt><dd className="font-medium">{fmtWhen(m.approvedAt)}</dd></div>}
               <div><dt className="text-muted">Last signed in</dt><dd className="font-medium">{m.lastLoginAt ? fmtWhen(m.lastLoginAt) : "Never"}</dd></div>
             </dl>
@@ -108,10 +114,10 @@ export default async function MemberAdmin({ params, searchParams }: { params: Pr
             <p className="text-sm text-muted">If the member forgot their password, give them a temporary one. They must choose their own the next time they sign in.</p>
             <TempPassword id={m.id} />
           </Card>
-          {m.status === "rejected" && admin.role === "super_admin" && (
+          {admin.role === "super_admin" && (
             <form action={deleteMember}>
               <input type="hidden" name="id" value={m.id} />
-              <DeleteButton label="Delete this registration" confirmText="Delete this registration and the person's details permanently?" />
+              <DeleteButton label="Delete this member" confirmText="Delete this member permanently, with their details, photo, posts and comments? To only stop them signing in, use Suspend." />
             </form>
           )}
         </div>

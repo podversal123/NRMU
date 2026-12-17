@@ -1,0 +1,128 @@
+import type { PrintList } from "./print-actions";
+
+/*
+ * Draws a list of names as an A4 PDF in the browser. Each page is drawn on a canvas, so Hindi and every other
+ * script are shaped by the browser exactly as on the website, with the NRMU logo faintly in the middle.
+ */
+const W = 1240;
+const H = 1754; // A4 at 150 dots per inch
+const M = 80;
+const COLS = [330, 530, 220]; // name, post, phone; together W - 2 * M
+const LINE = 30;
+
+/**
+ * A page table's columns: each first gets room for its longest single word (so a phone number is never cut in two),
+ * then what is left is shared by how long the entries are.
+ */
+function widths(ctx: CanvasRenderingContext2D, rows: string[][]) {
+  const cols = (rows[0] ?? []).map((_, i) => rows.map((r) => r[i] ?? ""));
+  const least = cols.map((c) => Math.min(230, Math.max(40, ...c.flatMap((t) => t.split(" ")).map((word) => ctx.measureText(word).width)) + 18));
+  const weight = cols.map((c) => Math.min(30, Math.max(4, ...c.map((t) => t.length))));
+  const sum = weight.reduce((a, b) => a + b, 0);
+  const free = W - 2 * M - least.reduce((a, b) => a + b, 0);
+  return free > 0 ? least.map((w, i) => w + (free * weight[i]) / sum) : weight.map((w) => ((W - 2 * M) * w) / sum);
+}
+
+function wrap(ctx: CanvasRenderingContext2D, text: string, width: number) {
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const next = line ? `${line} ${word}` : word;
+    if (ctx.measureText(next).width <= width) line = next;
+    else {
+      if (line) lines.push(line);
+      line = word;
+      // a single word wider than its column is cut
+      while (ctx.measureText(line).width > width && line.length > 1) {
+        let n = line.length - 1;
+        while (n > 1 && ctx.measureText(line.slice(0, n)).width > width) n--;
+        lines.push(line.slice(0, n));
+        line = line.slice(n);
+      }
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+export async function listToPdf(list: PrintList, rtl: boolean): Promise<Blob> {
+  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const logo = new Image();
+  logo.src = "/watermark.png";
+  await Promise.all([logo.decode(), document.fonts.ready]);
+  const family = getComputedStyle(document.body).fontFamily;
+  const pdf = await PDFDocument.create();
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d")!;
+  const x = (at: number) => (rtl ? W - at : at);
+  const font = (size: number, weight = 400) => (ctx.font = `${weight} ${size}px ${family}`);
+  let y = 0;
+
+  const startPage = () => {
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, W, H);
+    ctx.direction = rtl ? "rtl" : "ltr";
+    ctx.textAlign = "start";
+    ctx.textBaseline = "top";
+    ctx.fillStyle = "#6f1a17";
+    font(32, 700);
+    ctx.fillText(list.org, x(M), M - 20, W - 2 * M);
+    ctx.fillStyle = "#15161a";
+    font(24, 600);
+    ctx.fillText(list.title, x(M), M + 24, W - 2 * M);
+    ctx.fillRect(M, M + 62, W - 2 * M, 2);
+    y = M + 84;
+  };
+  const endPage = async () => {
+    ctx.globalAlpha = 0.1;
+    ctx.drawImage(logo, W / 2 - 360, H / 2 - 360, 720, 720);
+    ctx.globalAlpha = 1;
+    const blob = await new Promise<Blob>((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error("canvas"))), "image/jpeg", 0.75));
+    const img = await pdf.embedJpg(await blob.arrayBuffer());
+    pdf.addPage([595.28, 841.89]).drawImage(img, { x: 0, y: 0, width: 595.28, height: 841.89 });
+  };
+  const room = async (need: number) => {
+    if (y + need <= H - M) return;
+    await endPage();
+    startPage();
+  };
+
+  startPage();
+  for (const section of list.sections) {
+    await room(130); // a heading is never left alone at the foot of a page
+    y += 14;
+    ctx.fillStyle = "#6f1a17";
+    font(26, 700);
+    ctx.fillText(section.heading, x(M), y, W - 2 * M);
+    y += 44;
+    const cols = section.table ? (font(21), widths(ctx, section.rows)) : COLS;
+    for (const [at_row, row] of section.rows.entries()) {
+      // bold: the row of column names in a page table, the name in an office bearer list
+      const weight = (i: number) => (section.table ? (section.head && at_row === 0 ? 700 : 400) : i === 0 ? 600 : 400);
+      const cells = row.map((text, i) => {
+        font(21, weight(i));
+        return wrap(ctx, text, cols[i] - 16);
+      });
+      const height = Math.max(1, ...cells.map((c) => c.length)) * LINE + 14;
+      await room(height);
+      let at = M;
+      cells.forEach((lines, i) => {
+        font(21, weight(i));
+        ctx.fillStyle = "#15161a";
+        lines.forEach((text, n) => ctx.fillText(text, x(at), y + 6 + n * LINE));
+        at += cols[i];
+      });
+      ctx.fillStyle = "#e3e0d8";
+      ctx.fillRect(M, y + height - 2, W - 2 * M, 1);
+      y += height;
+    }
+  }
+  await endPage();
+
+  const digits = await pdf.embedFont(StandardFonts.Helvetica);
+  const pages = pdf.getPages();
+  pages.forEach((p, i) => p.drawText(`${i + 1} / ${pages.length}`, { x: 280, y: 18, size: 9, font: digits, color: rgb(0.4, 0.4, 0.4) }));
+  return new Blob([(await pdf.save()) as Uint8Array<ArrayBuffer>], { type: "application/pdf" });
+}

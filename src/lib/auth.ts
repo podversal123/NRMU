@@ -7,11 +7,14 @@ import { getDb, schema } from "@/db";
 
 export { hashPassword, verifyPassword } from "./hash";
 
-export type Role = "super_admin" | "editor" | "division_admin";
-export type AdminSession = { id: number; email: string; name: string; role: Role; divisionId: number | null };
+export type Role = "super_admin" | "editor" | "division_admin" | "branch_admin";
+/** Who gets in where a page names no roles. A branch admin is left out: they are let in only where named. */
+const STAFF: Role[] = ["super_admin", "editor", "division_admin"];
+export type AdminSession = { id: number; email: string; name: string; role: Role; divisionId: number | null; branchId: number | null };
 
 const COOKIE = "nrmu_admin";
 const MAX_AGE = 60 * 60 * 12; // 12 hours
+const REMEMBERED_AGE = 60 * 60 * 24 * 14; // 14 days, with "Remember me"
 
 const secret = () => {
   const s = process.env.AUTH_SECRET;
@@ -21,15 +24,17 @@ const secret = () => {
 
 const sign = (payload: string) => createHmac("sha256", secret()).update(payload).digest("base64url");
 
-export async function startSession(userId: number) {
-  const payload = Buffer.from(JSON.stringify({ uid: userId, exp: Date.now() + MAX_AGE * 1000 })).toString("base64url");
+/** Without "remember" the cookie goes when the browser is closed, and stops working after 12 hours in any case. */
+export async function startSession(userId: number, remember = false) {
+  const age = remember ? REMEMBERED_AGE : MAX_AGE;
+  const payload = Buffer.from(JSON.stringify({ uid: userId, exp: Date.now() + age * 1000 })).toString("base64url");
   const jar = await cookies();
   jar.set(COOKIE, `${payload}.${sign(payload)}`, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: MAX_AGE,
+    ...(remember ? { maxAge: age } : {}),
   });
 }
 
@@ -56,12 +61,12 @@ export async function getAdmin(): Promise<AdminSession | null> {
   if (!data.uid || data.exp < Date.now()) return null;
   const [u] = await getDb().select().from(schema.adminUsers).where(eq(schema.adminUsers.id, data.uid)).limit(1);
   if (!u || !u.active) return null;
-  return { id: u.id, email: u.email, name: u.name, role: u.role as Role, divisionId: u.divisionId };
+  return { id: u.id, email: u.email, name: u.name, role: u.role as Role, divisionId: u.divisionId, branchId: u.branchId };
 }
 
-export async function requireAdmin(roles?: Role[]): Promise<AdminSession> {
+export async function requireAdmin(roles: Role[] = STAFF): Promise<AdminSession> {
   const a = await getAdmin();
   if (!a) redirect("/admin/login");
-  if (roles && !roles.includes(a.role)) redirect("/admin?denied=1");
+  if (!roles.includes(a.role)) redirect(a.role === "branch_admin" ? "/admin/grievances" : "/admin?denied=1");
   return a;
 }

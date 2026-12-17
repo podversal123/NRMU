@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import CommitteeSection from "@/components/CommitteeSection";
 import PageHero from "@/components/PageHero";
+import PdfButton from "@/components/PdfButton";
 import { ActivityList, CommitteeLinks, WingHeading, WingIntro } from "@/components/WingParts";
 import { isLang } from "@/lib/i18n";
 import { getCommittee, getPages, getPostsByCategory } from "@/lib/content";
@@ -27,10 +28,10 @@ export default async function WomenPage({ params }: { params: Promise<{ lang: st
 
   return (
     <>
-      <PageHero lang={lang} title={title} crumbs={[{ href: `/${lang}`, label: ui.home }, { label: title }]} />
+      <PageHero action={(committee.length > 0 || pages.length > 0) && <PdfButton scope={{ kind: "women" }} lang={lang} label={ui.print} error={ui.errGeneric} />} lang={lang} title={title} crumbs={[{ href: `/${lang}`, label: ui.home }, { label: title }]} />
       <WingIntro sub={t("women.sub")} />
       <div className="mx-auto max-w-wrap space-y-16 px-5 pb-12 pt-8 sm:px-8 sm:pb-14">
-        <CommitteeSection people={committee} lang={lang} title={t("wings.committee_title")} centralLabel={t("wings.central")} pending={t("wings.committee_pending")} callLabel={ui.call} />
+        <CommitteeSection people={committee} lang={lang} title={t("wings.committee_title")} centralLabel={t("wings.central")} pending={t("wings.committee_pending")} callLabel={ui.call} divisionsLabel={t("stats.divisions")} emptyDivisions={ui.noItems} />
         {pages.length > 0 && (
           <section id="committees" className="scroll-mt-28">
             <WingHeading title={t("women.pages_title")} count={pages.length} />

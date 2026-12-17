@@ -17,6 +17,8 @@ export default function CommitteeSection({
   centralLabel,
   pending,
   callLabel,
+  divisionsLabel,
+  emptyDivisions,
 }: {
   people: CommitteePerson[];
   lang: Lang;
@@ -24,6 +26,8 @@ export default function CommitteeSection({
   centralLabel: string;
   pending: string;
   callLabel: string;
+  divisionsLabel: string;
+  emptyDivisions: string;
 }) {
   const groups: { key: string; label: string; rows: CommitteePerson[] }[] = [];
   for (const p of people) {
@@ -32,6 +36,27 @@ export default function CommitteeSection({
     if (!g) groups.push((g = { key, label: p.divisionId ? pick(lang, p.divisionEn, p.divisionHi, p.divisionI18n?.name) : centralLabel, rows: [] }));
     g.rows.push(p);
   }
+  const central = groups.filter((g) => g.key === "central");
+  const divisional = groups.filter((g) => g.key !== "central");
+  const group = (g: (typeof groups)[number]) => (
+        <div key={g.key} id={`committee-${g.key}`} className="scroll-mt-28">
+          {g.key !== "central" ? <h4 className="mb-4 text-lg font-semibold text-muted">{g.label}</h4> : groups.length > 1 && <h3 className="mb-4 text-lg font-semibold text-muted">{g.label}</h3>}
+          {g.rows.some((p) => !p.branchName) && (
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {g.rows
+                .filter((p) => !p.branchName)
+                .map((p) => (
+                  <PersonCard key={p.id} p={p} lang={lang} callLabel={callLabel} />
+                ))}
+            </div>
+          )}
+          {g.rows.some((p) => p.branchName) && (
+            <div className={`overflow-hidden rounded-xl border border-line bg-white px-4 shadow-[0_2px_10px_-4px_rgba(111,26,23,0.18)] sm:px-5 ${g.rows.some((p) => !p.branchName) ? "mt-4" : ""}`}>
+              <OfficeList people={g.rows.filter((p) => p.branchName)} lang={lang} callLabel={callLabel} columns />
+            </div>
+          )}
+        </div>
+  );
   // id: the menu links to this section (/women#committee, /youth#committee); the margin keeps it clear of the sticky header
   return (
     <section id="committee" className="scroll-mt-28">
@@ -45,31 +70,12 @@ export default function CommitteeSection({
           ))}
         </nav>
       )}
-      {groups.length ? (
-        <div className="space-y-10">
-          {groups.map((g) => (
-            <div key={g.key} id={`committee-${g.key}`} className="scroll-mt-28">
-              {groups.length > 1 && <h3 className="mb-4 text-lg font-semibold text-muted">{g.label}</h3>}
-              {g.rows.some((p) => !p.branchName) && (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                  {g.rows
-                    .filter((p) => !p.branchName)
-                    .map((p) => (
-                      <PersonCard key={p.id} p={p} lang={lang} callLabel={callLabel} />
-                    ))}
-                </div>
-              )}
-              {g.rows.some((p) => p.branchName) && (
-                <div className={`overflow-hidden rounded-xl border border-line bg-white px-4 shadow-[0_2px_10px_-4px_rgba(111,26,23,0.18)] sm:px-5 ${g.rows.some((p) => !p.branchName) ? "mt-4" : ""}`}>
-                  <OfficeList people={g.rows.filter((p) => p.branchName)} lang={lang} callLabel={callLabel} columns />
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      ) : (
-        <WingEmpty text={pending} />
-      )}
+      {central.length ? <div className="space-y-10">{central.map(group)}</div> : <WingEmpty text={pending} />}
+      {/* the divisions' own members; filled as they are added with a division in the admin */}
+      <div id="committee-divisions" className="mt-10 scroll-mt-28">
+        <h3 className="mb-4 text-xl font-semibold">{divisionsLabel}</h3>
+        {divisional.length ? <div className="space-y-10">{divisional.map(group)}</div> : <WingEmpty text={emptyDivisions} />}
+      </div>
     </section>
   );
 }
