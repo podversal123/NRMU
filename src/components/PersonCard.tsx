@@ -41,7 +41,8 @@ export default function PersonCard({ p, lang, callLabel }: { p: Person; lang: La
   const body = (
     <>
       {p.photoUrl ? (
-        <Image src={p.photoUrl} alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-signal" />
+        // the whole photo, never cropped: the poster photos carry the person's name under the portrait
+        <Image src={p.photoUrl} alt={p.nameEn} width={220} height={300} sizes="112px" className="h-auto w-24 shrink-0 self-start rounded-md border border-line bg-white object-contain sm:w-28" />
       ) : (
         <div className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-[#f7efdc] font-display text-xl font-semibold text-brand ring-2 ring-signal">
           {initialsOf(p.nameEn)}
