@@ -80,7 +80,8 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const officeKids = (base: string): MenuItem[] =>
     divisionMenu.filter((d) => base !== "/officials/branch" || d.children.length > 0).map((d) => ({ ...d, href: d.href.replace("/divisions/", `${base}/`), children: [] }));
   const node = (m: MenuItem): Node => ({
-    href: m.href,
+    // the wings' "committee" and "reports" entries each open a page of their own
+    href: m.href.replace(/^\/(women|youth)#(committee|reports)(-divisions)?$/, "/$1/$2"),
     label: pick(lang, m.labelEn, m.labelHi, m.i18n?.label),
     children: (m.children.length > 0
       ? m.children

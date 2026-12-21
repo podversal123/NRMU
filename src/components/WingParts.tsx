@@ -87,7 +87,7 @@ export function CommitteeSideNav({ pages, lang, base, current, title, back }: { 
           );
         })}
       </ul>
-      <Link href={`/${lang}/${base}`} className="flex min-h-11 items-center gap-2 border-t border-line px-5 py-3 text-sm font-medium text-brand hover:bg-paper">
+      <Link href={`/${lang}/${base}/committee`} className="flex min-h-11 items-center gap-2 border-t border-line px-5 py-3 text-sm font-medium text-brand hover:bg-paper">
         <Icon name="arrow" size={16} className="rotate-180" /> {back}
       </Link>
     </nav>

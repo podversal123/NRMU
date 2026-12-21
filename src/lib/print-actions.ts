@@ -1,21 +1,25 @@
 "use server";
 
-import { getCommittee, getOfficeBearerParts, getPage, getPages, type OfficePerson } from "@/lib/content";
+import { getCommittee, getOfficeBearerParts, getPage, getPages, getPostsByCategory, type OfficePerson } from "@/lib/content";
 import { tableSections } from "@/lib/html-tables";
-import { isLang, type Lang } from "@/lib/i18n";
+import { intlLocale, isLang, type Lang } from "@/lib/i18n";
 import { navTitle } from "@/lib/nav";
 import { getSettings, pick, setting } from "@/lib/queries";
 import { clientKey, tooMany } from "@/lib/rate-limit";
+import { committeeUnits } from "@/lib/wings";
 
 /** Which list: everyone, one part, one division (its committee and branches), or a wing's committee. */
 export type PrintScope =
-  | { kind: "all" | "central" | "women" | "youth" }
+  | { kind: "all" | "central" }
+  /** a wing's whole committee, or one unit of it */
+  | { kind: "women" | "youth"; unit?: string }
+  | { kind: "reports"; wing: "women" | "youth" }
   | { kind: "divisional" | "branch" | "division"; slug?: string }
   /** one committee page of the Women Wing */
   | { kind: "womenPage"; slug: string };
 
 /** Office bearer lists are name, post, phone. A page's own table has its own columns, the first row naming them when `head`. */
-export type PrintSection = { heading: string; rows: string[][]; table?: boolean; head?: boolean };
+export type PrintSection = { heading: string; rows: string[][]; table?: boolean; head?: boolean; photos?: (string | null)[] };
 export type PrintList = { org: string; title: string; sections: PrintSection[] };
 
 /** The names on a list, as they are shown on the website. Public information only. */
@@ -31,10 +35,10 @@ export async function getPrintList(scope: PrintScope, lang: string): Promise<Pri
       p.phone ?? "",
     ]);
   const sections: PrintSection[] = [];
-  const add = (heading: string, people: OfficePerson[]) => people.length && sections.push({ heading, rows: rows(people) });
+  const add = (heading: string, people: OfficePerson[]) => people.length && sections.push({ heading, rows: rows(people), photos: people.map((p) => p.photoUrl) });
   let title = await navTitle(l, "/officials");
 
-  if (scope.kind === "women" || scope.kind === "womenPage") {
+  if ((scope.kind === "women" && !scope.unit) || scope.kind === "womenPage") {
     // the Women Wing's lists are the tables on its committee pages; only those pages can be asked for
     const pages = await getPages(setting(s, "config.women.page_pattern", l));
     const wanted = scope.kind === "womenPage" ? pages.filter((p) => p.slug === scope.slug) : pages;
@@ -51,10 +55,18 @@ export async function getPrintList(scope: PrintScope, lang: string): Promise<Pri
 
   if (scope.kind === "womenPage") {
     // nothing more to add
+  } else if (scope.kind === "reports") {
+    title = await navTitle(l, `/${scope.wing}#reports`);
+    const posts = await getPostsByCategory(setting(s, `config.${scope.wing}.category`, l), scope.wing === "women" ? 24 : 60);
+    const day = new Intl.DateTimeFormat(intlLocale(l), { day: "2-digit", month: "short", year: "numeric" });
+    if (posts.length)
+      sections.push({ heading: title, table: true, rows: posts.map((r) => [day.format(new Date(r.publishedAt.slice(0, 10) + "T00:00:00")), pick(l, r.titleEn, r.titleHi, r.i18n?.title)]) });
   } else if (scope.kind === "women" || scope.kind === "youth") {
     title = await navTitle(l, `/${scope.kind}`);
     const groups = new Map<string, OfficePerson[]>();
-    for (const p of await getCommittee(scope.kind)) {
+    const people = await getCommittee(scope.kind);
+    if (scope.unit) title = `${title}: ${committeeUnits(people, l, t("wings.central")).find((u) => u.slug === scope.unit)?.label ?? ""}`;
+    for (const p of people.filter((x) => !scope.unit || (x.divisionSlug ?? "central") === scope.unit)) {
       const unit = [p.divisionId ? pick(l, p.divisionEn, p.divisionHi, p.divisionI18n?.name) : t("wings.central"), p.branchName].filter(Boolean).join(" · ");
       groups.set(unit, [...(groups.get(unit) ?? []), p]);
     }

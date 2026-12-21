@@ -9,6 +9,22 @@ const H = 1754; // A4 at 150 dots per inch
 const M = 80;
 const COLS = [330, 530, 220]; // name, post, phone; together W - 2 * M
 const LINE = 30;
+/* a list with photos: photo, name, post, phone */
+const PHOTO_COLS = [130, 300, 430, 220];
+const PHOTO_W = 108;
+const PHOTO_H = 140;
+
+/** A person's photo at a small size, from our own address so that it can be drawn. A photo that fails is left out. */
+async function photo(url: string) {
+  const img = new Image();
+  img.src = url.startsWith("/") ? url : `/_next/image?url=${encodeURIComponent(url)}&w=256&q=75`;
+  try {
+    await img.decode();
+    return img;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * A page table's columns: each first gets room for its longest single word (so a phone number is never cut in two),
@@ -20,7 +36,11 @@ function widths(ctx: CanvasRenderingContext2D, rows: string[][]) {
   const weight = cols.map((c) => Math.min(30, Math.max(4, ...c.map((t) => t.length))));
   const sum = weight.reduce((a, b) => a + b, 0);
   const free = W - 2 * M - least.reduce((a, b) => a + b, 0);
-  return free > 0 ? least.map((w, i) => w + (free * weight[i]) / sum) : weight.map((w) => ((W - 2 * M) * w) / sum);
+  if (free >= 0) return least.map((w, i) => w + (free * weight[i]) / sum);
+  // too little room: only the wide columns (emails, long designations) give way, so numbers stay whole
+  const spare = least.map((w) => Math.max(0, w - 140));
+  const total = spare.reduce((a, b) => a + b, 0);
+  return total >= -free ? least.map((w, i) => w + (free * spare[i]) / total) : least.map((w) => ((W - 2 * M) * w) / (W - 2 * M - free));
 }
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number) {
@@ -79,8 +99,9 @@ export async function listToPdf(list: PrintList, rtl: boolean): Promise<Blob> {
     ctx.globalAlpha = 0.1;
     ctx.drawImage(logo, W / 2 - 360, H / 2 - 360, 720, 720);
     ctx.globalAlpha = 1;
-    const blob = await new Promise<Blob>((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error("canvas"))), "image/jpeg", 0.75));
-    const img = await pdf.embedJpg(await blob.arrayBuffer());
+    // toDataURL, not toBlob: toBlob waits for the browser to be idle, which on a page with moving parts made a long
+    // list take minutes
+    const img = await pdf.embedJpg(canvas.toDataURL("image/jpeg", 0.75));
     pdf.addPage([595.28, 841.89]).drawImage(img, { x: 0, y: 0, width: 595.28, height: 841.89 });
   };
   const room = async (need: number) => {
@@ -89,24 +110,36 @@ export async function listToPdf(list: PrintList, rtl: boolean): Promise<Blob> {
     startPage();
   };
 
+  const urls = [...new Set(list.sections.flatMap((s) => s.photos ?? []).filter((u): u is string => Boolean(u)))];
+  const photos = new Map(await Promise.all(urls.map(async (u) => [u, await photo(u)] as const)));
+
   startPage();
   for (const section of list.sections) {
-    await room(130); // a heading is never left alone at the foot of a page
+    const pics = (section.photos ?? []).map((u) => (u ? (photos.get(u) ?? null) : null));
+    const withPics = pics.some(Boolean);
+    await room(withPics ? 130 + PHOTO_H : 130); // a heading is never left alone at the foot of a page
     y += 14;
     ctx.fillStyle = "#6f1a17";
     font(26, 700);
     ctx.fillText(section.heading, x(M), y, W - 2 * M);
     y += 44;
-    const cols = section.table ? (font(21), widths(ctx, section.rows)) : COLS;
+    const cols = section.table ? (font(21, 700), widths(ctx, section.rows)) : withPics ? PHOTO_COLS : COLS;
     for (const [at_row, row] of section.rows.entries()) {
       // bold: the row of column names in a page table, the name in an office bearer list
-      const weight = (i: number) => (section.table ? (section.head && at_row === 0 ? 700 : 400) : i === 0 ? 600 : 400);
-      const cells = row.map((text, i) => {
+      const weight = (i: number) => (section.table ? (section.head && at_row === 0 ? 700 : 400) : i === (withPics ? 1 : 0) ? 600 : 400);
+      const pic = pics[at_row];
+      const cells = (withPics ? ["", ...row] : row).map((text, i) => {
         font(21, weight(i));
         return wrap(ctx, text, cols[i] - 16);
       });
-      const height = Math.max(1, ...cells.map((c) => c.length)) * LINE + 14;
+      const height = Math.max(pic ? PHOTO_H : 0, Math.max(1, ...cells.map((c) => c.length)) * LINE) + 14;
       await room(height);
+      if (pic) {
+        // the whole photo, never cropped: the poster photos carry the person's name under the portrait
+        const scale = Math.min(PHOTO_W / pic.naturalWidth, PHOTO_H / pic.naturalHeight);
+        const w = pic.naturalWidth * scale;
+        ctx.drawImage(pic, rtl ? W - M - w : M, y + 6, w, pic.naturalHeight * scale);
+      }
       let at = M;
       cells.forEach((lines, i) => {
         font(21, weight(i));
