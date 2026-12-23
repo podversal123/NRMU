@@ -6,7 +6,7 @@ import { LANGUAGES } from "@/lib/i18n";
 import { secondLang } from "@/lib/i18n-form";
 import { SubmitButton } from "../../SubmitButton";
 import { LanguagePicker } from "../../OtherLanguages";
-import { Card, Notice, PageTitle, inputCls } from "../../ui";
+import { Card, Field, Notice, PageTitle, inputCls } from "../../ui";
 import { saveChips, saveNav } from "./actions";
 
 // Always depends on the signed-in admin, so it is rendered per request.
@@ -62,17 +62,30 @@ export default async function NavigationAdmin({ searchParams }: { searchParams: 
               <input type="checkbox" name={`nav_delete_${n.id}`} className="h-6 w-6" aria-label="Delete" />
             </div>
           ))}
-          <div className="grid grid-cols-1 items-center gap-2 rounded-lg bg-paper p-3 lg:grid-cols-[5rem_1fr_1fr_9rem_8rem_4rem]">
-            <Dropdown name="nav_area_new" className={small}><option value="header">header</option><option value="footer">footer</option><option value="links">links</option><option value="policy">policy</option><option value="quick">quick</option></Dropdown>
-            <input name="nav_labelEn_new" placeholder="New link (English)" className={small} />
-            <input name="nav_label2_new" placeholder={second.native} lang={lang2} className={small} />
-            <input name="nav_href_new" placeholder="/path or https://…" className={small} />
-            <Dropdown name="nav_parent_new" className={small} aria-label="Dropdown of">
-              <option value="">Top level</option>
-              {parents.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-            </Dropdown>
-            <input type="number" name="nav_sort_new" placeholder="Order" className={small} />
-            <span className="text-xs text-muted">← add a new link</span>
+          <div className="mt-6 rounded-xl border-2 border-dashed border-line bg-paper p-5">
+            <h3 className="text-lg font-bold">Add a new link</h3>
+            <p className="mt-0.5 text-sm text-muted">Fill this and press "Save menu" below.</p>
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <Field label="Where should it show?">
+                <Dropdown name="nav_area_new" defaultValue="header" className={inputCls}>
+                  <option value="header">Top menu bar</option>
+                  <option value="footer">Footer: Explore list</option>
+                  <option value="links">Footer: Important links</option>
+                  <option value="policy">Footer: Legal links</option>
+                  <option value="quick">Quick links</option>
+                </Dropdown>
+              </Field>
+              <Field label="Link name (English)"><input name="nav_labelEn_new" className={inputCls} /></Field>
+              <Field label={`Link name (${second.name})`}><input name="nav_label2_new" lang={lang2} className={inputCls} /></Field>
+              <Field label="Page address" hint="Like /orders, or a full https:// address."><input name="nav_href_new" className={inputCls} /></Field>
+              <Field label="Inside which menu?" hint="Only for the top menu bar.">
+                <Dropdown name="nav_parent_new" defaultValue="" className={inputCls} aria-label="Dropdown of">
+                  <option value="">Not inside any (main item)</option>
+                  {parents.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+                </Dropdown>
+              </Field>
+              <Field label="Position number" hint="Smaller comes first."><input type="number" name="nav_sort_new" className={inputCls} /></Field>
+            </div>
           </div>
           <SubmitButton>Save menu</SubmitButton>
         </form>

@@ -23,7 +23,7 @@ export async function saveNav(form: FormData) {
     const labelEn = s(form, `nav_labelEn_${id}`);
     if (id === "new") {
       if (labelEn && s(form, "nav_href_new")) {
-        await db.insert(schema.navItems).values({ area: ["footer", "links", "policy"].includes(s(form, "nav_area_new")) ? s(form, "nav_area_new") : "header", parentId: Number(s(form, "nav_parent_new")) || null, labelEn, ...(lang2 === "hi" ? { labelHi: s(form, "nav_label2_new") || null } : { i18n: s(form, "nav_label2_new") ? { label: { [lang2]: s(form, "nav_label2_new") } } : {} }), href: s(form, "nav_href_new"), sort: Number(s(form, "nav_sort_new")) || 99 });
+        await db.insert(schema.navItems).values({ area: ["footer", "links", "policy", "quick"].includes(s(form, "nav_area_new")) ? s(form, "nav_area_new") : "header", parentId: Number(s(form, "nav_parent_new")) || null, labelEn, ...(lang2 === "hi" ? { labelHi: s(form, "nav_label2_new") || null } : { i18n: s(form, "nav_label2_new") ? { label: { [lang2]: s(form, "nav_label2_new") } } : {} }), href: s(form, "nav_href_new"), sort: Number(s(form, "nav_sort_new")) || 99 });
       }
       continue;
     }

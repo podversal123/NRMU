@@ -54,7 +54,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   const actions: { label: string; href: string; icon: IconName; show: boolean }[] = [
     { label: "Add order or news", href: "/admin/posts/new", icon: "posts", show: canPosts },
-    { label: "Add office bearer", href: "/admin/officials/new", icon: "officials", show: true },
+    { label: "Add office bearer", href: "/admin/officials", icon: "officials", show: true },
     { label: "Schedule a meeting", href: "/admin/meetings/new", icon: "meetings", show: isSuper },
     { label: "View members", href: "/admin/members", icon: "members", show: canMembers },
   ];

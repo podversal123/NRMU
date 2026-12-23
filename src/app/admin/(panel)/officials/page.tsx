@@ -1,73 +1,97 @@
-import Dropdown from "@/components/Dropdown";
 import Link from "next/link";
-import { and, asc, eq, ilike } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
-import { Badge, filterBtn, filterSelectCls, LinkButton, Notice, PageTitle, SearchField, toolbarCls, td, th } from "../../ui";
+import { Notice, PageTitle } from "../../ui";
+import { backCls, Section, UnitList, withList, type Person } from "../PeopleUi";
+import { deleteOfficial } from "./actions";
+import { GROUPS, type Group } from "./groups";
 
 // Always depends on the signed-in admin, so it is rendered per request.
 export const instant = false;
 export const metadata = { title: "Office bearers" };
-export const SCOPE_LABEL: Record<string, string> = {
-  central: "Central",
-  division_president: "Division president",
-  division_secretary: "Division secretary",
-  division_body: "Division committee",
-  branch_president: "Branch president",
-  branch_secretary: "Branch secretary",
-  branch_body: "Branch committee",
-};
 
 export default async function OfficialsAdmin({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const admin = await requireAdmin();
   const sp = await searchParams;
-  const q = (sp.q ?? "").trim().slice(0, 100);
-  const scope = sp.scope && SCOPE_LABEL[sp.scope] ? sp.scope : undefined;
+  const isDivAdmin = admin.role === "division_admin";
   const db = getDb();
-  const where = and(
-    q ? ilike(schema.officeBearers.nameEn, `%${q}%`) : undefined,
-    scope ? eq(schema.officeBearers.scope, scope) : undefined,
-    admin.role === "division_admin" ? eq(schema.officeBearers.divisionId, admin.divisionId ?? -1) : undefined,
-  );
+  const divisions = await db.select().from(schema.divisions).orderBy(asc(schema.divisions.sort));
+  const visible = isDivAdmin ? divisions.filter((d) => d.id === admin.divisionId) : divisions;
+
+  // what is being shown: the central office, or one division, or one branch of it
+  let unit = sp.unit ?? (isDivAdmin ? String(admin.divisionId) : "central");
+  if (isDivAdmin && unit === "central") unit = String(admin.divisionId);
+  const division = unit === "central" ? null : visible.find((d) => String(d.id) === unit) ?? null;
+  if (unit !== "central" && !division) unit = "central";
+  const isCentral = unit === "central" && !isDivAdmin;
+
+  const branches = division ? await db.select().from(schema.branches).where(eq(schema.branches.divisionId, division.id)).orderBy(asc(schema.branches.sort), asc(schema.branches.id)) : [];
+  const branch = division ? branches.find((b) => String(b.id) === sp.branch) ?? null : null;
+
   const rows = await db
-    .select({ id: schema.officeBearers.id, name: schema.officeBearers.nameEn, designation: schema.designations.nameEn, scope: schema.officeBearers.scope, division: schema.divisions.nameEn, active: schema.officeBearers.active, featured: schema.officeBearers.featured })
+    .select({ id: schema.officeBearers.id, name: schema.officeBearers.nameEn, designation: schema.designations.nameEn, place: schema.officeBearers.placeLabel, phone: schema.officeBearers.phone, photo: schema.officeBearers.photoUrl, active: schema.officeBearers.active, scope: schema.officeBearers.scope, divisionId: schema.officeBearers.divisionId, branchId: schema.officeBearers.branchId })
     .from(schema.officeBearers)
-    .leftJoin(schema.divisions, eq(schema.divisions.id, schema.officeBearers.divisionId))
     .leftJoin(schema.designations, eq(schema.designations.id, schema.officeBearers.designationId))
-    .where(where)
-    .orderBy(asc(schema.officeBearers.scope), asc(schema.officeBearers.sort), asc(schema.officeBearers.id));
+    .where(isCentral ? eq(schema.officeBearers.scope, "central") : division ? eq(schema.officeBearers.divisionId, division.id) : undefined)
+    .orderBy(asc(schema.designations.sort), asc(schema.officeBearers.sort), asc(schema.officeBearers.id));
+
+  const inGroup = (g: Group, list: typeof rows) => list.filter((r) => GROUPS[g].scopes.includes(r.scope)) as Person[];
+  const back = isCentral ? "unit=central" : division ? `unit=${division.id}${branch ? `&branch=${branch.id}` : ""}` : "unit=central";
+  const add = (g: Group) => `/admin/officials/new?group=${g}${division ? `&division=${division.id}` : ""}${branch ? `&branch=${branch.id}` : ""}&back=${encodeURIComponent(back)}`;
 
   return (
     <>
-      <PageTitle title="Office bearers" sub={`${rows.length} people`} action={<LinkButton href="/admin/officials/new">+ Add person</LinkButton>} />
+      <PageTitle title="Office bearers" />
       {sp.deleted && <Notice>Deleted.</Notice>}
-      <div className="overflow-hidden rounded-xl border border-line bg-white">
-      <form className={toolbarCls}>
-        <SearchField name="q" defaultValue={q} placeholder="Search by name" />
-        <Dropdown name="scope" defaultValue={scope ?? ""} aria-label="Role" className={filterSelectCls}>
-          <option value="">All roles</option>
-          {Object.entries(SCOPE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </Dropdown>
-        <button className={filterBtn}>Filter</button>
-        {(q || scope) && <Link href="/admin/officials" className="px-2 py-3 text-sm font-semibold text-brand">Clear</Link>}
-      </form>
-      <div className="overflow-x-auto">
-        <table className="w-full text-[0.95rem]">
-          <thead className="border-b-2 border-brand bg-white"><tr><th className={th}>Name</th><th className={th}>Designation</th><th className={th}>Role</th><th className={th}>Division</th><th className={th}>Status</th></tr></thead>
-          <tbody className="divide-y divide-line">
-            {rows.map((r) => (
-              <tr key={r.id} className="hover:bg-paper">
-                <td className={td}><Link href={`/admin/officials/${r.id}`} className="font-semibold hover:text-brand">{r.name}</Link>{r.featured && <span className="ml-2 rounded bg-signal px-1.5 py-0.5 text-[0.65rem] font-bold uppercase">Home</span>}</td>
-                <td className={td}>{r.designation}</td>
-                <td className={td}>{SCOPE_LABEL[r.scope] ?? r.scope}</td>
-                <td className={td}>{r.division ?? "-"}</td>
-                <td className={td}><Badge tone={r.active ? "ok" : "off"}>{r.active ? "Active" : "Hidden"}</Badge></td>
-              </tr>
-            ))}
-            {rows.length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-muted">Nobody found.</td></tr>}
-          </tbody>
-        </table>
-      </div>
+      {sp.saved && <Notice>Saved. The public website is updated.</Notice>}
+
+      <div className={isDivAdmin ? "" : withList}>
+        {!isDivAdmin && (
+          <UnitList
+            central={{ href: "/admin/officials?unit=central", label: "Central office bearers", active: isCentral }}
+            divisions={visible.map((d) => ({ href: `/admin/officials?unit=${d.id}`, label: d.nameEn, active: division?.id === d.id }))}
+          />
+        )}
+        <div className="min-w-0">
+      {isCentral && <Section editBase="/admin/officials" deleteAction={deleteOfficial} title="Central office bearers" people={inGroup("central", rows)} addHref={add("central")} back={back} />}
+
+      {division && !branch && (
+        <>
+          <h2 className="mb-5 text-2xl font-bold">{division.nameEn}</h2>
+          <Section editBase="/admin/officials" deleteAction={deleteOfficial} title="President and Secretary" people={inGroup("leaders", rows.filter((r) => r.scope.startsWith("division_")))} addHref={add("leaders")} back={back} />
+          <Section editBase="/admin/officials" deleteAction={deleteOfficial} title="Divisional committee" people={inGroup("body", rows)} addHref={add("body")} back={back} />
+          <section className="mb-10">
+            <h2 className="mb-4 border-b-2 border-brand pb-2 text-xl font-bold">Branches</h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+              {branches.map((b) => {
+                const n = rows.filter((r) => r.branchId === b.id).length;
+                return (
+                  <Link key={b.id} href={`/admin/officials?unit=${division.id}&branch=${b.id}`} className="group flex min-h-24 items-center gap-4 rounded-xl border-2 border-line bg-white px-5 py-4 transition-colors hover:border-brand">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#f7efdc] font-display text-lg font-semibold text-brand ring-2 ring-signal">{n}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[1.05rem] font-semibold leading-snug group-hover:text-brand [overflow-wrap:anywhere]">{b.nameEn}</span>
+                      <span className="mt-0.5 block text-sm text-muted">{n === 1 ? "1 person" : `${n} people`}</span>
+                    </span>
+                    <span aria-hidden="true" className="text-2xl text-muted group-hover:text-brand">›</span>
+                  </Link>
+                );
+              })}
+              {branches.length === 0 && <p className="text-muted">No branches in this division.</p>}
+            </div>
+          </section>
+        </>
+      )}
+
+      {division && branch && (
+        <>
+          <Link href={`/admin/officials?unit=${division.id}`} className={`mb-5 ${backCls}`}><span aria-hidden="true" className="text-xl leading-none">←</span> Back to {division.nameEn}</Link>
+          <h2 className="mb-5 text-2xl font-bold">{branch.nameEn}</h2>
+          <Section editBase="/admin/officials" deleteAction={deleteOfficial} title="President and Secretary" people={inGroup("bleaders", rows.filter((r) => r.branchId === branch.id))} addHref={add("bleaders")} back={back} />
+          <Section editBase="/admin/officials" deleteAction={deleteOfficial} title="Branch committee" people={inGroup("bbody", rows.filter((r) => r.branchId === branch.id))} addHref={add("bbody")} back={back} />
+        </>
+      )}
+        </div>
       </div>
     </>
   );

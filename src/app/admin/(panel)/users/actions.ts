@@ -29,15 +29,6 @@ export async function addUser(form: FormData) {
   redirect("/admin/users?saved=1");
 }
 
-export async function setUserActive(form: FormData) {
-  const me = await requireAdmin(["super_admin"]);
-  const id = Number(form.get("id"));
-  if (id && id !== me.id) {
-    await getDb().update(schema.adminUsers).set({ active: form.get("active") === "1" }).where(eq(schema.adminUsers.id, id));
-  }
-  redirect("/admin/users?saved=1");
-}
-
 export async function resetPassword(form: FormData) {
   await requireAdmin(["super_admin"]);
   const id = Number(form.get("id"));

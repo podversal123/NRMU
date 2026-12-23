@@ -1,16 +1,16 @@
+import Link from "next/link";
 import { asc, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
-import { SubmitButton } from "../../SubmitButton";
-import OtherLanguages from "../../OtherLanguages";
-import { Card, Notice, PageTitle, inputCls } from "../../ui";
-import { addDepartment, saveDepartment } from "./actions";
+import { Notice, PageTitle } from "../../ui";
+import DeleteIcon from "../DeleteIcon";
+import { deleteDepartment } from "./actions";
 
 // Always depends on the signed-in admin, so it is rendered per request.
 export const instant = false;
 export const metadata = { title: "Departments" };
 
-export default async function DepartmentsAdmin({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
+export default async function DepartmentsAdmin({ searchParams }: { searchParams: Promise<{ saved?: string; deleted?: string }> }) {
   await requireAdmin(["super_admin"]);
   const sp = await searchParams;
   const db = getDb();
@@ -19,37 +19,35 @@ export default async function DepartmentsAdmin({ searchParams }: { searchParams:
     db.execute(sql`select department_id as id, count(*)::int as n from members where department_id is not null group by department_id`),
   ]);
   const count = new Map(((((used as unknown as { rows?: { id: number; n: number }[] }).rows ?? used) as { id: number; n: number }[])).map((r) => [r.id, r.n]));
-  const small = "w-full border-2 border-line bg-white px-2.5 py-2.5 text-base focus:border-ink focus:outline-none lg:py-1.5 lg:text-sm";
 
   return (
     <>
-      <PageTitle title="Departments" sub="The fields members work in (commercial, loco, S&T...). Members pick one when they register, and reels and updates will follow it." />
+      <PageTitle title="Departments" action={<Link href="/admin/departments/new" className="btn-primary px-5 py-2.5 text-sm">+ Add department</Link>} />
       {sp.saved && <Notice>Saved.</Notice>}
-      {sp.error && <Notice kind="err">A department needs a name.</Notice>}
-
-      <Card>
-        <h2 className="font-display text-2xl font-bold">Add a department</h2>
-        <form action={addDepartment} className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto]">
-          <input name="nameEn" required placeholder="Name (English)" aria-label="Name (English)" className={inputCls + " !mt-0"} />
-          <input name="nameHi" placeholder="Name (Hindi)" aria-label="Name (Hindi)" className={inputCls + " !mt-0"} />
-          <SubmitButton className="btn-primary px-6 py-2.5">Add</SubmitButton>
-        </form>
-      </Card>
-
-      <div className="mt-8 space-y-3">
-        {rows.map((d) => (
-          <form key={d.id} action={saveDepartment} className="grid grid-cols-1 items-center gap-3 border border-line bg-white p-4 lg:grid-cols-[1fr_1fr_5rem_auto_auto_auto]">
-            <input type="hidden" name="id" value={d.id} />
-            <input name="nameEn" required defaultValue={d.nameEn} aria-label="Name (English)" className={small} />
-            <input name="nameHi" defaultValue={d.nameHi ?? ""} aria-label="Name (Hindi)" className={small} />
-            <input name="sort" type="number" defaultValue={d.sort} aria-label="Order" className={small} />
-            <label className="flex min-h-11 items-center gap-2 text-sm font-semibold"><input type="checkbox" name="active" defaultChecked={d.active} className="h-6 w-6" /> Show</label>
-            <span className="text-sm text-muted">{count.get(d.id) ?? 0} members</span>
-            <SubmitButton className="rounded-full border-2 border-ink px-5 py-2 text-sm font-semibold hover:bg-ink hover:text-white">Save</SubmitButton>
-            <OtherLanguages className="lg:col-span-full" fields={[{ name: "name", label: "Name" }]} value={d.i18n} />
-          </form>
-        ))}
+      {sp.deleted && <Notice>Deleted.</Notice>}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {rows.map((d) => {
+          const n = count.get(d.id) ?? 0;
+          return (
+            <article key={d.id} className={`flex min-w-0 flex-col rounded-xl border border-line bg-white shadow-[0_2px_10px_-4px_rgba(111,26,23,0.18)] ${d.active ? "" : "opacity-60"}`}>
+              <div className="flex-1 p-5">
+                <h3 className="text-lg font-semibold leading-snug [overflow-wrap:anywhere]">{d.nameEn}</h3>
+                {d.nameHi && <p className="text-sm text-muted">{d.nameHi}</p>}
+                <p className="mt-2 text-sm font-semibold text-brand">{n} {n === 1 ? "member" : "members"}</p>
+                {!d.active && <p className="mt-1 text-xs font-bold uppercase text-muted">Hidden</p>}
+              </div>
+              <div className="flex items-center justify-end gap-2 border-t border-line px-4 py-2.5">
+                <Link href={`/admin/departments/${d.id}`} aria-label={`Edit ${d.nameEn}`} className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink hover:border-ink hover:bg-ink hover:text-white">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+                  Edit
+                </Link>
+                <DeleteIcon id={d.id} name={d.nameEn} back="" action={deleteDepartment} />
+              </div>
+            </article>
+          );
+        })}
       </div>
+      {rows.length === 0 && <p className="rounded-xl border border-dashed border-line bg-white px-4 py-8 text-center text-muted">No departments yet.</p>}
     </>
   );
 }

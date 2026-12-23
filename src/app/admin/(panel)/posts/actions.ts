@@ -11,6 +11,12 @@ import { readI18n } from "@/lib/i18n-form";
 import { htmlToText, slugify, toHtml } from "@/lib/text";
 
 const str = (f: FormData, k: string, max = 500) => String(f.get(k) ?? "").trim().slice(0, max);
+/** Where a simple form came from (an admin address): the save or delete goes back there. */
+const backOf = (f: FormData) => {
+  const b = str(f, "back", 200);
+  return b.startsWith("/admin/") && !b.includes("//") ? b : null;
+};
+const withFlag = (b: string, flag: string) => `${b}${b.includes("?") ? "&" : "?"}${flag}=1`;
 
 export async function savePost(form: FormData) {
   await requireAdmin(["super_admin", "editor"]);
@@ -24,7 +30,8 @@ export async function savePost(form: FormData) {
   const files = form.getAll("files").map(String).filter((u) => /^https:\/\//.test(u));
   const img = html.match(/<img[^>]+src="([^"]+)"/i)?.[1] ?? files.find((u) => /\.(jpe?g|png|webp|gif)$/i.test(u)) ?? null;
   const date = /^\d{4}-\d{2}-\d{2}$/.test(str(form, "date", 10)) ? str(form, "date", 10) : new Date().toISOString().slice(0, 10);
-  const status = str(form, "status", 12) === "draft" ? "draft" : "published";
+  // the simple forms (wing reports) send a "show" tick instead of the status list
+  const status = form.has("simple") ? (form.get("show") === "on" ? "published" : "draft") : str(form, "status", 12) === "draft" ? "draft" : "published";
   const catIds = form.getAll("categories").map(Number).filter(Boolean);
 
   const values = {
@@ -74,7 +81,8 @@ export async function savePost(form: FormData) {
   updateTag("posts");
   updateTag("feed");
   updateTag(`post-${id}`);
-  redirect(`/admin/posts/${id}?saved=1`);
+  const back = backOf(form);
+  redirect(back ? withFlag(back, "saved") : `/admin/posts/${id}?saved=1`);
 }
 
 export async function deletePost(form: FormData) {
@@ -89,5 +97,6 @@ export async function deletePost(form: FormData) {
     updateTag("feed");
     updateTag(`post-${id}`);
   }
-  redirect("/admin/posts?deleted=1");
+  const back = backOf(form);
+  redirect(back ? withFlag(back, "deleted") : "/admin/posts?deleted=1");
 }

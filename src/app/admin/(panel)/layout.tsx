@@ -48,7 +48,8 @@ const NAV: { title: string | null; items: NavItem[] }[] = [
     items: [
       { href: "/admin/officials", label: "Office bearers", icon: "officials", roles: ["super_admin", "editor", "division_admin"] },
       { href: "/admin/divisions", label: "Divisions & branches", icon: "divisions", roles: ["super_admin", "editor"] },
-      { href: "/admin/wings", label: "Women & Youth wings", icon: "wings", roles: ["super_admin", "editor"] },
+      { href: "/admin/wings/women", label: "Women Wing", icon: "wings", roles: ["super_admin", "editor"] },
+      { href: "/admin/wings/youth", label: "Youth NRMU", icon: "wings", roles: ["super_admin", "editor"] },
       { href: "/admin/departments", label: "Departments", icon: "departments", roles: ["super_admin"] },
     ],
   },

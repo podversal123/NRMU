@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { roleLabel } from "@/lib/roles";
 import { SubmitButton } from "../../SubmitButton";
 import { Card, Field, Notice, PageTitle, inputCls, td, th } from "../../ui";
-import { addUser, resetPassword, setUserActive } from "./actions";
+import { addUser, resetPassword } from "./actions";
 
 // Always depends on the signed-in admin, so it is rendered per request.
 export const instant = false;
@@ -20,7 +20,7 @@ const ERR: Record<string, string> = {
 };
 
 export default async function UsersAdmin({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  const me = await requireAdmin(["super_admin"]);
+  await requireAdmin(["super_admin"]);
   const sp = await searchParams;
   const db = getDb();
   const [users, divisions, branches] = await Promise.all([
@@ -46,13 +46,6 @@ export default async function UsersAdmin({ searchParams }: { searchParams: Promi
                 <td className={`${td} text-sm text-muted`}>{u.lastLoginAt ? u.lastLoginAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }) : "Never"}</td>
                 <td className={td}>
                   <div className="flex flex-wrap items-center gap-2">
-                    {u.id !== me.id && (
-                      <form action={setUserActive}>
-                        <input type="hidden" name="id" value={u.id} />
-                        <input type="hidden" name="active" value={u.active ? "0" : "1"} />
-                        <button className="rounded-full border-2 border-ink px-3 py-2 text-sm font-semibold lg:py-1 hover:bg-ink hover:text-white">{u.active ? "Disable" : "Enable"}</button>
-                      </form>
-                    )}
                     <form action={resetPassword} className="flex gap-2">
                       <input type="hidden" name="id" value={u.id} />
                       <input type="password" name="password" placeholder="New password" minLength={10} autoComplete="new-password" className="w-36 rounded-lg border-2 border-line px-2 py-2 text-base lg:py-1 lg:text-sm" />

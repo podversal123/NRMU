@@ -21,10 +21,10 @@ export default function LoginForm() {
         </p>
       )}
       <label className="block text-sm font-semibold text-light">
-        Email
+        Email or ID
         {/* kept in state so a wrong password does not clear the address */}
         <span className={`${box} block`}>
-          <input name="email" type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className={input} />
+          <input name="email" type="text" required autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className={input} />
           <span className={mark}><Icon name="mail" size={18} /></span>
         </span>
       </label>
