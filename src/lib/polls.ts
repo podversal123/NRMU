@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { getDb, schema } from "@/db";
 
 export type Poll = typeof schema.polls.$inferSelect;
@@ -53,4 +53,30 @@ export async function hasVoted(pollId: number, memberId: number) {
     .where(and(eq(schema.pollVoters.pollId, pollId), eq(schema.pollVoters.memberId, memberId)))
     .limit(1);
   return Boolean(row);
+}
+
+export type VoteResult = "voted" | "already" | "gone" | "closed" | "other" | "choose" | "many";
+
+/**
+ * One member's vote. The vote is secret: the member is noted only as "has voted" and the answers are only counted.
+ * Everything changes in ONE statement, so a double click or two devices at once can never count a member twice.
+ */
+export async function castVote(member: { id: number; divisionId: number | null }, pollId: number, picked: number[]): Promise<VoteResult> {
+  const found = await getPoll(pollId);
+  if (!found) return "gone";
+  const { poll, options } = found;
+  if (pollState(poll, new Date()) !== "open") return "closed";
+  if (poll.divisionId && poll.divisionId !== member.divisionId) return "other";
+
+  const valid = new Set(options.map((o) => o.id));
+  const chosen = [...new Set(picked)].filter((n) => valid.has(n));
+  if (chosen.length < 1) return "choose";
+  if (chosen.length > poll.maxChoices) return "many";
+
+  const ids = sql.join(chosen.map((c) => sql`${c}`), sql`, `);
+  const res = (await getDb().execute(sql`
+    with v as (insert into poll_voters (poll_id, member_id) values (${pollId}, ${member.id}) on conflict do nothing returning 1),
+    o as (update poll_options set votes = votes + 1 where poll_id = ${pollId} and id in (${ids}) and exists (select 1 from v) returning id)
+    update polls set voters = voters + 1 where id = ${pollId} and exists (select 1 from v) returning id`)) as unknown as { rows?: unknown[] } & unknown[];
+  return (res.rows ?? res).length ? "voted" : "already";
 }

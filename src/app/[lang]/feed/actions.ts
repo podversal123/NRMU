@@ -1,6 +1,5 @@
 "use server";
 
-import { updateTag } from "next/cache";
 import { head } from "@vercel/blob";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/db";
@@ -10,6 +9,7 @@ import { feedConfig, getComments, isOpenTarget, type FeedComment } from "@/lib/f
 import { blobPath, memberFolder } from "@/lib/feed-paths";
 import type { Dict } from "@/lib/i18n";
 import { getMember } from "@/lib/member-auth";
+import { expireNow } from "@/lib/revalidate";
 import { clientKey, tooMany } from "@/lib/rate-limit";
 import { IMAGE_TYPES, VIDEO_TYPES } from "@/lib/upload-types";
 import { ensureVisitorHash } from "@/lib/visitor";
@@ -96,7 +96,7 @@ export async function addComment(target: FeedTarget, id: number, kind: "comment"
       )
       select c.id, to_char(c.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as at, k.comments as total from c, k`),
   );
-  updateTag(`comments-${target}-${id}`);
+  expireNow(`comments-${target}-${id}`);
   const [div] = m.divisionId
     ? rowsOf<{ name_en: string; name_hi: string | null; i18n: Record<string, Record<string, string>> }>(await getDb().execute(sql`select name_en, name_hi, i18n from divisions where id = ${m.divisionId}`))
     : [];
@@ -120,7 +120,7 @@ export async function deleteComment(commentId: number): Promise<{ total: number 
   );
   if (!row) return { error: "fdErrGeneric" };
   await getDb().execute(sql`delete from feed_reports where target = 'comment' and target_id = ${commentId}`);
-  updateTag(`comments-${row.target}-${row.target_id}`);
+  expireNow(`comments-${row.target}-${row.target_id}`);
   return { total: Number(row.total ?? 0) };
 }
 
@@ -187,6 +187,6 @@ export async function createPost(_prev: PostState, form: FormData): Promise<Post
   } else {
     await db.execute(sql`insert into member_posts (member_id, topic_id, body, anonymous) values (${m.id}, ${topic}, ${body}, ${anonymous})`);
   }
-  updateTag("feed-queue");
+  expireNow("feed-queue");
   return { ok: true };
 }
