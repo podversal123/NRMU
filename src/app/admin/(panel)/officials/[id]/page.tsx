@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import UploadField from "../../../UploadField";
 import { SubmitButton } from "../../../SubmitButton";
 import { Card, Field, Notice, PageTitle, inputCls } from "../../../ui";
-import { backCls } from "../../PeopleUi";
+import { backCls, personFields, personFoot } from "../../PeopleUi";
 import DesignationPick from "../DesignationPick";
 import { GROUPS, groupOfScope, isGroup } from "../groups";
 import { saveOfficial } from "../actions";
@@ -46,24 +46,28 @@ export default async function EditOfficial({ params, searchParams }: { params: P
     <>
       <PageTitle title={isNew ? "Add person" : "Edit person"} sub={where} action={<Link href={back} className={backCls}><span aria-hidden="true" className="text-xl leading-none">←</span> Back</Link>} />
       {sp.error && <Notice kind="err">Name and designation are required.</Notice>}
-      <form action={saveOfficial} className="max-w-2xl">
+      <form action={saveOfficial}>
         <input type="hidden" name="id" value={isNew ? "" : id} />
         <input type="hidden" name="group" value={group} />
         <input type="hidden" name="divisionId" value={divisionId ?? ""} />
         <input type="hidden" name="branchId" value={branchId ?? ""} />
         <input type="hidden" name="back" value={sp.back ?? ""} />
         <input type="hidden" name="nameHi" defaultValue={person?.nameHi ?? ""} />
-        <Card className="space-y-5">
-          <Field label="Name"><input name="nameEn" required defaultValue={person?.nameEn} className={inputCls} /></Field>
-          <Field label="Designation">
-            <DesignationPick options={designations.map((d) => ({ id: d.id, name: d.nameEn }))} initial={person?.designationId} canOther={!!GROUPS[group].other} />
-          </Field>
-          <Field label="Phone number"><input name="phone" inputMode="tel" defaultValue={person?.phone ?? ""} className={inputCls} /></Field>
-          <Field label="Email ID"><input name="email" type="email" maxLength={120} defaultValue={person?.email ?? ""} className={inputCls} /></Field>
-          <Field label="Date of birth"><input name="dob" type="date" defaultValue={person?.dob ?? ""} className={inputCls} /></Field>
-          <UploadField name="photo" label="Photo" kind="image" folder="officials" initial={person?.photoUrl ? [person.photoUrl] : []} />
-          <label className="flex items-center gap-3 text-sm font-semibold"><input type="checkbox" name="active" defaultChecked={person?.active ?? true} className="h-6 w-6" /> Show on website</label>
-          <SubmitButton className="btn-primary w-full px-6 py-3">Save</SubmitButton>
+        <Card>
+          <div className={personFields}>
+            <Field label="Name"><input name="nameEn" required defaultValue={person?.nameEn} className={inputCls} /></Field>
+            <Field label="Designation">
+              <DesignationPick options={designations.map((d) => ({ id: d.id, name: d.nameEn }))} initial={person?.designationId} canOther={!!GROUPS[group].other} />
+            </Field>
+            <Field label="Phone number"><input name="phone" inputMode="tel" defaultValue={person?.phone ?? ""} className={inputCls} /></Field>
+            <Field label="Email ID"><input name="email" type="email" maxLength={120} defaultValue={person?.email ?? ""} className={inputCls} /></Field>
+            <Field label="Date of birth"><input name="dob" type="date" defaultValue={person?.dob ?? ""} className={inputCls} /></Field>
+          </div>
+          <div className={personFoot}>
+            <div className="w-full sm:w-80"><UploadField name="photo" label="Photo" kind="image" folder="officials" initial={person?.photoUrl ? [person.photoUrl] : []} /></div>
+            <label className="flex items-center gap-3 text-sm font-semibold"><input type="checkbox" name="active" defaultChecked={person?.active ?? true} className="h-6 w-6" /> Show on website</label>
+            <SubmitButton className="btn-primary w-full px-12 py-3 sm:ms-auto sm:w-auto">Save</SubmitButton>
+          </div>
         </Card>
       </form>
     </>

@@ -100,3 +100,14 @@ export async function deleteOfficial(form: FormData) {
   }
   redirect(`/admin/officials?${back ? `${back}&` : ""}deleted=1`);
 }
+
+/** Puts a person on the website or takes them off it; nothing else of theirs changes. */
+export async function showOfficial(form: FormData) {
+  const admin = await requireAdmin();
+  const id = Number(form.get("id"));
+  if (!id) return;
+  const cond = admin.role === "division_admin" ? and(eq(schema.officeBearers.id, id), eq(schema.officeBearers.divisionId, admin.divisionId ?? -1)) : eq(schema.officeBearers.id, id);
+  await getDb().update(schema.officeBearers).set({ active: form.get("show") === "1" }).where(cond);
+  updateTag("officials");
+  updateTag("divisions");
+}

@@ -7,7 +7,7 @@ import { Notice, PageTitle } from "../../../ui";
 import DeleteIcon from "../../DeleteIcon";
 import { Section, UnitList, withList, type Person } from "../../PeopleUi";
 import { deletePost } from "../../posts/actions";
-import { deleteMember } from "../actions";
+import { deleteMember, showMember } from "../actions";
 
 // Always depends on the signed-in admin, so it is rendered per request.
 export const instant = false;
@@ -87,6 +87,7 @@ export default async function WingAdmin({ params, searchParams }: { params: Prom
               back={back}
               editBase={`${base}/member`}
               deleteAction={deleteMember}
+              showAction={showMember}
             />
           </div>
         </div>

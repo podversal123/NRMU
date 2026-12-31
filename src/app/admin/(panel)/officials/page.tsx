@@ -4,7 +4,7 @@ import { getDb, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
 import { Notice, PageTitle } from "../../ui";
 import { backCls, Section, UnitList, withList, type Person } from "../PeopleUi";
-import { deleteOfficial } from "./actions";
+import { deleteOfficial, showOfficial } from "./actions";
 import { GROUPS, type Group } from "./groups";
 
 // Always depends on the signed-in admin, so it is rendered per request.
@@ -54,13 +54,13 @@ export default async function OfficialsAdmin({ searchParams }: { searchParams: P
           />
         )}
         <div className="min-w-0">
-      {isCentral && <Section editBase="/admin/officials" deleteAction={deleteOfficial} title="Central office bearers" people={inGroup("central", rows)} addHref={add("central")} back={back} />}
+      {isCentral && <Section editBase="/admin/officials" deleteAction={deleteOfficial} showAction={showOfficial} title="Central office bearers" people={inGroup("central", rows)} addHref={add("central")} back={back} />}
 
       {division && !branch && (
         <>
           <h2 className="mb-5 text-2xl font-bold">{division.nameEn}</h2>
-          <Section editBase="/admin/officials" deleteAction={deleteOfficial} title="President and Secretary" people={inGroup("leaders", rows.filter((r) => r.scope.startsWith("division_")))} addHref={add("leaders")} back={back} />
-          <Section editBase="/admin/officials" deleteAction={deleteOfficial} title="Divisional committee" people={inGroup("body", rows)} addHref={add("body")} back={back} />
+          <Section editBase="/admin/officials" deleteAction={deleteOfficial} showAction={showOfficial} title="President and Secretary" people={inGroup("leaders", rows.filter((r) => r.scope.startsWith("division_")))} addHref={add("leaders")} back={back} />
+          <Section editBase="/admin/officials" deleteAction={deleteOfficial} showAction={showOfficial} title="Divisional committee" people={inGroup("body", rows)} addHref={add("body")} back={back} />
           <section className="mb-10">
             <h2 className="mb-4 border-b-2 border-brand pb-2 text-xl font-bold">Branches</h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
@@ -87,8 +87,8 @@ export default async function OfficialsAdmin({ searchParams }: { searchParams: P
         <>
           <Link href={`/admin/officials?unit=${division.id}`} className={`mb-5 ${backCls}`}><span aria-hidden="true" className="text-xl leading-none">←</span> Back to {division.nameEn}</Link>
           <h2 className="mb-5 text-2xl font-bold">{branch.nameEn}</h2>
-          <Section editBase="/admin/officials" deleteAction={deleteOfficial} title="President and Secretary" people={inGroup("bleaders", rows.filter((r) => r.branchId === branch.id))} addHref={add("bleaders")} back={back} />
-          <Section editBase="/admin/officials" deleteAction={deleteOfficial} title="Branch committee" people={inGroup("bbody", rows.filter((r) => r.branchId === branch.id))} addHref={add("bbody")} back={back} />
+          <Section editBase="/admin/officials" deleteAction={deleteOfficial} showAction={showOfficial} title="President and Secretary" people={inGroup("bleaders", rows.filter((r) => r.branchId === branch.id))} addHref={add("bleaders")} back={back} />
+          <Section editBase="/admin/officials" deleteAction={deleteOfficial} showAction={showOfficial} title="Branch committee" people={inGroup("bbody", rows.filter((r) => r.branchId === branch.id))} addHref={add("bbody")} back={back} />
         </>
       )}
         </div>

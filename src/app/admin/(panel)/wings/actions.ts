@@ -77,3 +77,12 @@ export async function deleteMember(form: FormData) {
   }
   redirect(flag(back.startsWith("/admin/wings/") && !back.includes("//") ? back : "/admin/wings/women", "deleted"));
 }
+
+/** Puts a member on the website or takes them off it; nothing else of theirs changes. */
+export async function showMember(form: FormData) {
+  await requireAdmin([...roles]);
+  const id = Number(form.get("id"));
+  if (!id) return;
+  await getDb().update(schema.committeeMembers).set({ active: form.get("show") === "1" }).where(eq(schema.committeeMembers.id, id));
+  updateTag("committee");
+}
