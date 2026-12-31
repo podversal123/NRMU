@@ -66,7 +66,7 @@ export async function saveOfficial(form: FormData) {
     nameEn,
     nameHi: str(form, "nameHi") || null,
     designationId,
-    phone: str(form, "phone", 30) || null,
+    phone: str(form, "phone", 100) || null,
     photoUrl: str(form, "photo", 600) || null,
     active: form.get("active") === "on",
   };

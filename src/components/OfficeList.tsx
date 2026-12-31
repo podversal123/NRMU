@@ -1,5 +1,6 @@
 import type { Lang } from "@/lib/i18n";
 import { pick } from "@/lib/queries";
+import { phonesOf } from "@/lib/text";
 import { unitOf, type Person } from "./PersonCard";
 
 /**
@@ -12,7 +13,7 @@ export default function OfficeList({ people, lang, callLabel, columns = false }:
   return (
     <ul className={columns ? "-mb-px grid gap-x-10 md:grid-cols-2 xl:grid-cols-3" : "divide-y divide-line"}>
       {people.map((p) => (
-        <li key={p.id} className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 ${columns ? "border-b border-line" : ""}`}>
+        <li key={p.id} className={`flex flex-col justify-center gap-y-1 py-3 ${columns ? "border-b border-line" : ""}`}>
           <div className="min-w-0 break-words">
             <p className="font-semibold leading-snug">{pick(lang, p.nameEn, p.nameHi, p.i18n?.name)}</p>
             <p className="text-sm leading-snug">
@@ -22,9 +23,13 @@ export default function OfficeList({ people, lang, callLabel, columns = false }:
             {unitOf(p, lang) && <p className="text-sm leading-snug text-muted">{unitOf(p, lang)}</p>}
           </div>
           {p.phone && (
-            <a href={`tel:${p.phone.replace(/\s/g, "")}`} aria-label={`${callLabel} ${p.phone}`} className="-my-2 inline-flex min-h-11 shrink-0 items-center text-sm font-bold tabular-nums hover:text-brand">
-              ☎ {p.phone}
-            </a>
+            <div className="flex flex-wrap items-center gap-x-4">
+              {phonesOf(p.phone).map((n) => (
+                <a key={n} href={`tel:${n.replace(/\s/g, "")}`} aria-label={`${callLabel} ${n}`} className="inline-flex min-h-11 items-center text-sm font-bold tabular-nums hover:text-brand">
+                  ☎ {n}
+                </a>
+              ))}
+            </div>
           )}
         </li>
       ))}

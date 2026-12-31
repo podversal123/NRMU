@@ -168,7 +168,7 @@ export async function saveRecord(form: FormData) {
 const mergeI18n = (part: I18n) => sql`${schema.meetings.i18n} || ${JSON.stringify(part)}::jsonb`;
 
 const cleanMobile = (v: string) => {
-  const d = v.replace(/[^\d+]/g, "");
+  const d = (v.split(/[,/]/)[0] ?? "").replace(/[^\d+]/g, ""); // several numbers: the first one
   return d.replace(/\D/g, "").length >= 10 ? d.slice(0, 16) : "";
 };
 

@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { I18n, Lang } from "@/lib/i18n";
 import { pick } from "@/lib/queries";
 import FlipCard from "./FlipCard";
+import { phonesOf } from "@/lib/text";
 
 export type Person = {
   nameEn: string;
@@ -57,9 +58,13 @@ export default function PersonCard({ p, lang, callLabel }: { p: Person; lang: La
         {unit && <p className="text-sm text-muted">{unit}</p>}
         {p.addressEn && <p className="mt-2 text-sm leading-relaxed text-muted">{p.addressEn}</p>}
         {p.phone && (
-          <a href={`tel:${p.phone.replace(/\s/g, "")}`} className="-mb-2 mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-ink hover:text-brand" aria-label={`${callLabel} ${p.phone}`}>
-            ☎ {p.phone}
-          </a>
+          <div className="-mb-2 mt-1 flex flex-wrap gap-x-4">
+            {phonesOf(p.phone).map((n) => (
+              <a key={n} href={`tel:${n.replace(/\s/g, "")}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-ink hover:text-brand" aria-label={`${callLabel} ${n}`}>
+                ☎ {n}
+              </a>
+            ))}
+          </div>
         )}
       </div>
     </>

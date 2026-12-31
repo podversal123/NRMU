@@ -2,6 +2,7 @@ import type { OfficePerson } from "@/lib/content";
 import type { Lang } from "@/lib/i18n";
 import { pick } from "@/lib/queries";
 import OfficeList from "./OfficeList";
+import { phonesOf } from "@/lib/text";
 
 type Row = { id: number; name: string; people: OfficePerson[] };
 
@@ -48,6 +49,8 @@ export default function BranchTable({
         const pres = r.people.find((p) => p.scope === "branch_president");
         const secy = r.people.find((p) => p.scope === "branch_secretary");
         const phone = secy?.phone ?? pres?.phone ?? r.people.find((p) => p.phone)?.phone ?? null;
+        // the one-line row holds one number; the committee list under it shows them all
+        const first = phone ? phonesOf(phone)[0] : undefined;
         return (
           <details key={r.id} id={`branch-${r.id}`} className="group scroll-mt-32 border-b border-line last:border-b-0 data-[picked]:bg-[#fbf6ec]">
             <summary className={`cursor-pointer list-none px-5 py-3.5 transition-colors hover:bg-[#fbf8f4] group-open:bg-[#fbf6ec] [&::-webkit-details-marker]:hidden ${grid}`}>
@@ -68,9 +71,9 @@ export default function BranchTable({
                     {name(secy) || "-"}
                   </span>
                   <span className="mt-0.5 block ps-6 md:mt-0 md:ps-0">
-                    {phone ? (
-                      <a href={`tel:${phone.replace(/\s/g, "")}`} aria-label={`${labels.call} ${phone}`} className="inline-flex min-h-9 items-center text-sm font-bold tabular-nums hover:text-brand">
-                        ☎ {phone}
+                    {first ? (
+                      <a href={`tel:${first.replace(/\s/g, "")}`} aria-label={`${labels.call} ${first}`} className="inline-flex min-h-9 items-center text-sm font-bold tabular-nums hover:text-brand">
+                        ☎ {first}
                       </a>
                     ) : (
                       <span className="text-sm text-muted">-</span>

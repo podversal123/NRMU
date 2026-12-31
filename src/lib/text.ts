@@ -34,3 +34,6 @@ export const slugify = (s: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
+
+/** The numbers in a phone field, which may hold several ("98..., 94..."): each one gets its own call link. */
+export const phonesOf = (v: string) => v.split(/[,/]/).map((p) => p.trim()).filter(Boolean);
