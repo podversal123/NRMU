@@ -39,12 +39,12 @@ export default async function EditPost({ params, searchParams }: { params: Promi
       {sp.error === "title" && <Notice kind="err">Please enter a title.</Notice>}
       <form action={savePost} className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <input type="hidden" name="id" value={isNew ? "" : id} />
-        <Card className="space-y-5">
+        <Card className="flex flex-col gap-5">
           <Field label="Title (English)"><input name="titleEn" required defaultValue={post?.titleEn} className={inputCls} /></Field>
           <Field label="Title (Hindi)" hint="Optional. If empty, the English title is shown on the Hindi site."><input name="titleHi" defaultValue={post?.titleHi ?? ""} className={inputCls} /></Field>
           <OtherLanguages fields={[{ name: "title", label: "Title" }]} value={post?.i18n} />
-          <Field label="Content" hint="Type plain text (blank line = new paragraph) or paste HTML.">
-            <textarea name="content" rows={16} defaultValue={post?.contentHtml} className={`${inputCls} font-mono text-base lg:text-sm`} />
+          <Field label="Content" hint="Type plain text (blank line = new paragraph) or paste HTML." className="flex flex-1 flex-col">
+            <textarea name="content" rows={16} defaultValue={post?.contentHtml} className={`${inputCls} flex-1 font-mono text-base lg:text-sm`} />
           </Field>
           <UploadField name="files" label="Attachments (PDF, Word, Excel, photos, videos). Photos and videos also show in the feed." kind="any" multiple folder="orders" initial={files.map((f) => f.url)} />
         </Card>
@@ -59,8 +59,8 @@ export default async function EditPost({ params, searchParams }: { params: Promi
             </Field>
             <div>
               <p className="text-sm font-semibold">Categories</p>
-              <p className="mb-2 mt-1 text-xs text-muted">Open a group to see what is inside it. Tick as many as apply.</p>
-              <CategoryTree name="categories" categories={cats.map((c) => ({ id: c.id, parentId: c.parentId, name: c.nameEn }))} selected={[...selected]} />
+              <p className="mb-2 mt-1 text-xs text-muted">Sub-categories are listed under their group. Tick as many as apply.</p>
+              <CategoryTree name="categories" categories={cats.map((c) => ({ id: c.id, parentId: c.parentId, name: c.nameEn, slug: c.slug }))} selected={[...selected]} />
             </div>
             <SubmitButton className="btn-primary w-full px-6 py-3">Save</SubmitButton>
           </Card>

@@ -30,6 +30,7 @@ const NAV: { title: string | null; items: NavItem[] }[] = [
       { href: "/admin/pages", label: "Pages", icon: "pages", roles: ["super_admin", "editor"] },
       { href: "/admin/gallery", label: "Photo gallery", icon: "gallery", roles: ["super_admin", "editor"] },
       { href: "/admin/reels", label: "Reels", icon: "reels", roles: ["super_admin", "editor"] },
+      { href: "/admin/meeting-sections", label: "Meeting pages", icon: "meetings", roles: ["super_admin"] },
       { href: "/admin/events", label: "Events", icon: "events", roles: ["super_admin", "editor"] },
       { href: "/admin/polls", label: "Polls & surveys", icon: "polls", roles: ["super_admin", "editor"] },
     ],
