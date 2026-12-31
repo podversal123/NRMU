@@ -37,7 +37,9 @@ export default async function OfficialsAdmin({ searchParams }: { searchParams: P
     .orderBy(asc(schema.designations.sort), asc(schema.officeBearers.sort), asc(schema.officeBearers.id));
 
   const inGroup = (g: Group, list: typeof rows) => list.filter((r) => GROUPS[g].scopes.includes(r.scope)) as Person[];
-  const back = isCentral ? "unit=central" : division ? `unit=${division.id}${branch ? `&branch=${branch.id}` : ""}` : "unit=central";
+  // opened from Divisions & branches: Back returns there, also after adding, editing or deleting someone
+  const fromDivisions = sp.from === "divisions" && Boolean(branch) && admin.role !== "division_admin";
+  const back = isCentral ? "unit=central" : division ? `unit=${division.id}${branch ? `&branch=${branch.id}` : ""}${fromDivisions ? "&from=divisions" : ""}` : "unit=central";
   const add = (g: Group) => `/admin/officials/new?group=${g}${division ? `&division=${division.id}` : ""}${branch ? `&branch=${branch.id}` : ""}&back=${encodeURIComponent(back)}`;
 
   return (
@@ -85,7 +87,7 @@ export default async function OfficialsAdmin({ searchParams }: { searchParams: P
 
       {division && branch && (
         <>
-          <Link href={`/admin/officials?unit=${division.id}`} className={`mb-5 ${backCls}`}><span aria-hidden="true" className="text-xl leading-none">←</span> Back to {division.nameEn}</Link>
+          <Link href={fromDivisions ? `/admin/divisions/${division.id}` : `/admin/officials?unit=${division.id}`} className={`mb-5 ${backCls}`}><span aria-hidden="true" className="text-xl leading-none">←</span> Back to {division.nameEn}</Link>
           <h2 className="mb-5 text-2xl font-bold">{branch.nameEn}</h2>
           <Section editBase="/admin/officials" deleteAction={deleteOfficial} showAction={showOfficial} title="President and Secretary" people={inGroup("bleaders", rows.filter((r) => r.branchId === branch.id))} addHref={add("bleaders")} back={back} />
           <Section editBase="/admin/officials" deleteAction={deleteOfficial} showAction={showOfficial} title="Branch committee" people={inGroup("bbody", rows.filter((r) => r.branchId === branch.id))} addHref={add("bbody")} back={back} />

@@ -20,7 +20,7 @@ export default async function PostsAdmin({ searchParams }: { searchParams: Promi
   const where = and(q ? ilike(schema.posts.titleEn, `%${q}%`) : undefined, status ? eq(schema.posts.status, status) : undefined);
   const db = getDb();
   const [rows, [{ n }]] = await Promise.all([
-    db.select({ id: schema.posts.id, title: schema.posts.titleEn, date: schema.posts.publishedAt, status: schema.posts.status, files: sql<number>`(select count(*)::int from post_files pf where pf.post_id = ${schema.posts.id})` })
+    db.select({ id: schema.posts.id, title: schema.posts.titleEn, date: schema.posts.publishedAt, status: schema.posts.status, files: sql<number>`(select count(*)::int from post_files pf where pf.post_id = posts.id)` })
       .from(schema.posts).where(where).orderBy(desc(schema.posts.publishedAt), desc(schema.posts.id)).limit(SIZE).offset((page - 1) * SIZE),
     db.select({ n: sql<number>`count(*)::int` }).from(schema.posts).where(where),
   ]);
