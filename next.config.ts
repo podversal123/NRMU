@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Do not tell every visitor which framework this is.
   poweredByHeader: false,
+  async redirects() {
+    // Files of the old WordPress site that were copied to our own store, so links already shared keep working.
+    return [{ source: "/wp-content/uploads/:path*", destination: "https://dlawjrhirnidhepe.public.blob.vercel-storage.com/legacy/:path*", permanent: true }];
+  },
   async headers() {
     return [
       {
