@@ -8,6 +8,7 @@ import { createPost, type PostState } from "@/app/[lang]/feed/actions";
 import { memberFolder } from "@/lib/feed-paths";
 import { IMAGE_TYPES, MEDIA_TYPES, VIDEO_TYPES, typeOf } from "@/lib/upload-types";
 import { fill } from "@/lib/text3";
+import Toast from "@/components/Toast";
 
 export type ComposerText = {
   start: string;
@@ -71,9 +72,7 @@ export default function Composer({ memberId, name, topics, limits, text: T }: { 
         {T.share}
       </h2>
       {state.ok && state === lastOk && (
-        <p role="status" className="mx-4 mt-4 rounded-lg border border-green-700/30 bg-green-50 px-4 py-3 text-sm font-medium text-green-900 sm:mx-5">
-          {T.sent}
-        </p>
+        <Toast kind="ok" trigger={state}>{T.sent}</Toast>
       )}
       {open ? (
         <Form key={round} action={action} pending={pending} state={state.ok ? {} : state} memberId={memberId} topics={topics} limits={limits} T={T} />
@@ -168,9 +167,7 @@ function Form({
   return (
     <form action={action} className="space-y-4 p-4 sm:p-5">
       {error && (
-        <p role="alert" className="rounded-md border border-brand bg-brand/10 px-4 py-3 text-sm font-medium text-brand-deep">
-          {error}
-        </p>
+        <Toast trigger={state}>{error}</Toast>
       )}
       <label className="block font-medium">
         {T.topic}
@@ -237,11 +234,13 @@ function Form({
         </label>
       </div>
       {problems.length > 0 && (
-        <ul role="alert" className="space-y-0.5 text-sm font-medium text-brand">
+        <Toast trigger={problems}>
+          <ul>
           {problems.map((p) => (
             <li key={p}>{p}</li>
           ))}
         </ul>
+        </Toast>
       )}
 
       <button type="submit" disabled={pending || busy > 0} className="inline-flex h-11 w-full items-center justify-center rounded-full bg-brand px-6 font-semibold text-white shadow-[0_6px_16px_-8px_rgba(111,26,23,0.6)] disabled:opacity-60 sm:w-auto">

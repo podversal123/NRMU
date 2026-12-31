@@ -47,6 +47,8 @@ export default async function MemberForm({ params, searchParams }: { params: Pro
           <Field label="Designation"><WingDesignationPick options={options} initial={m?.designationEn ?? ""} /></Field>
           {divisionId && <Field label="Branch" hint="Only if this person is from a branch. Leave empty for the division committee."><input name="branchName" defaultValue={m?.branchName ?? ""} className={inputCls} /></Field>}
           <Field label="Phone number"><input name="phone" inputMode="tel" defaultValue={m?.phone ?? ""} className={inputCls} /></Field>
+          <Field label="Email ID"><input name="email" type="email" maxLength={120} defaultValue={m?.email ?? ""} className={inputCls} /></Field>
+          <Field label="Date of birth"><input name="dob" type="date" defaultValue={m?.dob ?? ""} className={inputCls} /></Field>
           <UploadField name="photo" label="Photo" kind="image" folder="wings" initial={m?.photoUrl ? [m.photoUrl] : []} />
           <label className="flex items-center gap-3 text-sm font-semibold"><input type="checkbox" name="active" defaultChecked={m?.active ?? true} className="h-6 w-6" /> Show on website</label>
           <SubmitButton className="btn-primary w-full px-6 py-3">Save</SubmitButton>

@@ -7,6 +7,7 @@ import MobileInput from "@/components/MobileInput";
 import PasswordInput from "@/components/PasswordInput";
 import { memberLogin, type LoginState } from "../actions";
 import type { Dict, Lang } from "@/lib/i18n";
+import Toast from "@/components/Toast";
 
 export default function LoginForm({ ui, lang }: { ui: Dict; lang: Lang }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(memberLogin, {});
@@ -16,9 +17,7 @@ export default function LoginForm({ ui, lang }: { ui: Dict; lang: Lang }) {
       {/* no title band: the page title right above already names the form, and leaving it out keeps the whole card on one screen */}
       <div className="space-y-4 px-6 pb-[1.375rem] pt-6 sm:px-8">
         {state.error && (
-          <p role="alert" className="rounded-md border border-brand bg-brand/10 px-4 py-3 font-medium text-brand-deep">
-            {ui[state.error]}
-          </p>
+          <Toast trigger={state}>{ui[state.error]}</Toast>
         )}
         <label className="block font-medium">
           {ui.formMobile}

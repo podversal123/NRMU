@@ -9,6 +9,7 @@ import { useActionState, useState } from "react";
 import { submitGrievance, type SubmitState } from "./actions";
 import GrievanceHelp from "./GrievanceHelp";
 import type { Dict } from "@/lib/i18n";
+import Toast from "@/components/Toast";
 
 const field = "w-full rounded-md border border-line bg-white px-4 py-3 text-base field-bare transition-colors focus:border-brand focus:outline-none";
 const input = `mt-1.5 ${field}`;
@@ -107,9 +108,7 @@ function FormBody({
     // the two halves slide in from opposite sides like drawers; clip so they never cause a sideways scroll
     <form action={action} className="grid gap-6 overflow-x-clip lg:grid-cols-2" noValidate>
       {state.error && (
-        <p role="alert" className="rounded-md border border-brand bg-brand/10 px-4 py-3 font-medium text-brand-deep lg:col-span-2">
-          {ui[state.error]}
-        </p>
+        <Toast trigger={state}>{ui[state.error]}</Toast>
       )}
       <div className="hidden" aria-hidden>
         <label>

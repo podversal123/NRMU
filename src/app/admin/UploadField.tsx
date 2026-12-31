@@ -3,6 +3,7 @@
 import { upload } from "@vercel/blob/client";
 import { useRef, useState } from "react";
 import { acceptFor, allowedLabel, checkFile, MAX_UPLOAD_MB, mediaKindOfUrl, type UploadKind } from "@/lib/upload-types";
+import Toast from "@/components/Toast";
 
 /** Keeps letters and digits of every script (Hindi names stay readable); only characters unsafe in an address become "_". */
 const safeName = (name: string) => {
@@ -163,11 +164,13 @@ export default function UploadField({
       )}
 
       {problems.length > 0 && (
-        <ul role="alert" className="mt-2 space-y-0.5 rounded-lg border-2 border-brand bg-brand/10 px-3 py-2 text-sm font-semibold text-brand-deep">
+        <Toast trigger={problems}>
+          <ul>
           {problems.map((p) => (
             <li key={p}>{p}</li>
           ))}
         </ul>
+        </Toast>
       )}
 
       {urls.length > 0 && (

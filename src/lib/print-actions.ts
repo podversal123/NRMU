@@ -7,6 +7,7 @@ import { navTitle } from "@/lib/nav";
 import { getSettings, pick, setting } from "@/lib/queries";
 import { clientKey, tooMany } from "@/lib/rate-limit";
 import { committeeUnits } from "@/lib/wings";
+import { dobText } from "@/lib/text";
 
 /** Which list: everyone, one part, one division (its committee and branches), or a wing's committee. */
 export type PrintScope =
@@ -32,7 +33,7 @@ export async function getPrintList(scope: PrintScope, lang: string): Promise<Pri
     people.map((p) => [
       pick(l, p.nameEn, p.nameHi, p.i18n?.name),
       [pick(l, p.designationEn, p.designationHi, p.designationI18n?.name), p.placeLabel].filter(Boolean).join(", "),
-      p.phone ?? "",
+      [p.phone, p.email, p.dob && `DOB: ${dobText(p.dob)}`].filter(Boolean).join("\n"),
     ]);
   const sections: PrintSection[] = [];
   const add = (heading: string, people: OfficePerson[]) => people.length && sections.push({ heading, rows: rows(people), photos: people.map((p) => p.photoUrl) });

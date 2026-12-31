@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import Icon from "@/components/Icon";
 import { login, type LoginState } from "./actions";
+import Toast from "@/components/Toast";
 
 const box = "relative mt-2";
 const input = "field-bare block min-h-13 w-full rounded-lg border-2 border-white/15 bg-white/5 ps-12 pe-4 text-base font-normal text-light transition focus:border-signal focus:bg-white/10 focus:outline-none";
@@ -16,9 +17,7 @@ export default function LoginForm() {
   return (
     <form action={action} className="space-y-5 rounded-xl border border-white/10 border-t-2 border-t-signal bg-white/5 p-7 shadow-2xl shadow-black/40">
       {state.error && (
-        <p role="alert" className="rounded-lg border border-signal bg-signal/10 px-4 py-3 text-sm font-semibold text-soft">
-          {state.error}
-        </p>
+        <Toast trigger={state}>{state.error}</Toast>
       )}
       <label className="block text-sm font-semibold text-light">
         Email or ID

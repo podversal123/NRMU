@@ -2,7 +2,8 @@ import Image from "next/image";
 import type { I18n, Lang } from "@/lib/i18n";
 import { pick } from "@/lib/queries";
 import FlipCard from "./FlipCard";
-import { phonesOf } from "@/lib/text";
+import { dobText, phonesOf } from "@/lib/text";
+import EmailLink from "./EmailLink";
 
 export type Person = {
   nameEn: string;
@@ -14,6 +15,8 @@ export type Person = {
   placeLabel?: string | null;
   addressEn: string | null;
   phone: string | null;
+  email?: string | null;
+  dob?: string | null;
   photoUrl: string | null;
   divisionEn?: string | null;
   divisionHi?: string | null;
@@ -56,6 +59,7 @@ export default function PersonCard({ p, lang, callLabel }: { p: Person; lang: La
           {p.placeLabel ? ` · ${p.placeLabel}` : ""}
         </p>
         {unit && <p className="text-sm text-muted">{unit}</p>}
+        {p.dob && <p className="text-sm text-muted">DOB: {dobText(p.dob)}</p>}
         {p.addressEn && <p className="mt-2 text-sm leading-relaxed text-muted">{p.addressEn}</p>}
         {p.phone && (
           <div className="-mb-2 mt-1 flex flex-wrap gap-x-4">
@@ -66,6 +70,7 @@ export default function PersonCard({ p, lang, callLabel }: { p: Person; lang: La
             ))}
           </div>
         )}
+        {p.email && <EmailLink email={p.email} className={p.phone ? "-mb-2" : "-mb-2 mt-1"} />}
       </div>
     </>
   );

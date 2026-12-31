@@ -6,7 +6,7 @@ import { updateTag } from "next/cache";
 import { getDb, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
 import { deleteBlobs } from "@/lib/blob";
-import { noEmDash } from "@/lib/text";
+import { dobOf, emailOf, noEmDash } from "@/lib/text";
 import { GROUPS, isGroup, type Group } from "./groups";
 
 const str = (f: FormData, k: string, max = 300) => String(f.get(k) ?? "").trim().slice(0, max);
@@ -67,6 +67,8 @@ export async function saveOfficial(form: FormData) {
     nameHi: str(form, "nameHi") || null,
     designationId,
     phone: str(form, "phone", 100) || null,
+    email: emailOf(str(form, "email", 120)),
+    dob: dobOf(str(form, "dob", 10)),
     photoUrl: str(form, "photo", 600) || null,
     active: form.get("active") === "on",
   };

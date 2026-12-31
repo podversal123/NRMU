@@ -7,10 +7,10 @@ import type { PrintList } from "./print-actions";
 const W = 1240;
 const H = 1754; // A4 at 150 dots per inch
 const M = 80;
-const COLS = [330, 530, 220]; // name, post, phone; together W - 2 * M
+const COLS = [300, 440, 340]; // name, post, phone and e-mail; together W - 2 * M
 const LINE = 30;
 /* a list with photos: photo, name, post, phone */
-const PHOTO_COLS = [130, 300, 430, 220];
+const PHOTO_COLS = [130, 260, 350, 340];
 const PHOTO_W = 108;
 const PHOTO_H = 140;
 
@@ -43,7 +43,8 @@ function widths(ctx: CanvasRenderingContext2D, rows: string[][]) {
   return total >= -free ? least.map((w, i) => w + (free * spare[i]) / total) : least.map((w) => ((W - 2 * M) * w) / (W - 2 * M - free));
 }
 
-function wrap(ctx: CanvasRenderingContext2D, text: string, width: number) {
+function wrap(ctx: CanvasRenderingContext2D, text: string, width: number): string[] {
+  if (text.includes("\n")) return text.split("\n").flatMap((part) => wrap(ctx, part, width));
   const lines: string[] = [];
   let line = "";
   for (const word of text.split(/\s+/).filter(Boolean)) {

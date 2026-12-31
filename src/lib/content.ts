@@ -160,6 +160,8 @@ export async function getOfficials() {
       placeLabel: officeBearers.placeLabel,
       addressEn: officeBearers.addressEn,
       phone: officeBearers.phone,
+      email: officeBearers.email,
+      dob: officeBearers.dob,
       photoUrl: officeBearers.photoUrl,
       sort: officeBearers.sort,
       divisionSlug: divisions.slug,
@@ -187,6 +189,8 @@ export type OfficePerson = {
   placeLabel: string | null;
   addressEn: string | null;
   phone: string | null;
+  email: string | null;
+  dob: string | null;
   photoUrl: string | null;
   /** The unit the person belongs to, shown under the post; central office bearers have none. */
   divisionEn?: string | null;
@@ -226,6 +230,8 @@ export async function getOfficeBearerParts() {
         placeLabel: officeBearers.placeLabel,
         addressEn: officeBearers.addressEn,
         phone: officeBearers.phone,
+        email: officeBearers.email,
+        dob: officeBearers.dob,
         photoUrl: officeBearers.photoUrl,
         divisionEn: divisions.nameEn,
         divisionHi: divisions.nameHi,
@@ -241,7 +247,7 @@ export async function getOfficeBearerParts() {
       .where(eq(officeBearers.active, true))
       .orderBy(asc(designations.sort), asc(officeBearers.sort), asc(officeBearers.id)),
   ]);
-  const strip = ({ id, scope, nameEn, nameHi, i18n, designationEn, designationHi, designationI18n, placeLabel, addressEn, phone, photoUrl, divisionEn, divisionHi, divisionI18n, branchEn, branchHi, branchI18n }: (typeof people)[number]): OfficePerson => ({ id, scope, nameEn, nameHi, i18n, designationEn, designationHi, designationI18n, placeLabel, addressEn, phone, photoUrl, divisionEn, divisionHi, divisionI18n, branchEn, branchHi, branchI18n });
+  const strip = ({ id, scope, nameEn, nameHi, i18n, designationEn, designationHi, designationI18n, placeLabel, addressEn, phone, email, dob, photoUrl, divisionEn, divisionHi, divisionI18n, branchEn, branchHi, branchI18n }: (typeof people)[number]): OfficePerson => ({ id, scope, nameEn, nameHi, i18n, designationEn, designationHi, designationI18n, placeLabel, addressEn, phone, email, dob, photoUrl, divisionEn, divisionHi, divisionI18n, branchEn, branchHi, branchI18n });
   return {
     central: people.filter((p) => p.scope === "central").map(strip),
     divisions: divs.map((d) => ({
@@ -281,6 +287,8 @@ export async function getDivisionDetail(slug: string) {
         placeLabel: officeBearers.placeLabel,
         addressEn: officeBearers.addressEn,
         phone: officeBearers.phone,
+        email: officeBearers.email,
+        dob: officeBearers.dob,
         photoUrl: officeBearers.photoUrl,
         divisionEn: divisions.nameEn,
         divisionHi: divisions.nameHi,
@@ -581,7 +589,7 @@ export async function getCommittee(wing: "women" | "youth"): Promise<CommitteePe
   const rows = await getDb().execute(sql`
     select c.id, c.name_en as "nameEn", c.name_hi as "nameHi", c.designation_en as "designationEn", c.designation_hi as "designationHi",
            c.i18n, jsonb_build_object('name', c.i18n->'designation') as "designationI18n",
-           null::text as "placeLabel", null::text as "addressEn", c.phone, c.photo_url as "photoUrl",
+           null::text as "placeLabel", null::text as "addressEn", c.phone, c.email, c.dob::text as "dob", c.photo_url as "photoUrl",
            c.division_id as "divisionId", d.name_en as "divisionEn", d.name_hi as "divisionHi", d.i18n as "divisionI18n", d.slug as "divisionSlug",
            c.branch_name as "branchName", c.branch_name as "branchEn"
     from committee_members c left join divisions d on d.id = c.division_id

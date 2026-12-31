@@ -50,7 +50,7 @@ export default async function WingAdmin({ params, searchParams }: { params: Prom
   const inUnit = members
     .filter((m) => unitOf(m) === unit)
     .sort((a, b) => Number(!!a.branchName) - Number(!!b.branchName))
-    .map<Person>((m) => ({ id: m.id, name: m.nameEn, designation: m.designationEn, place: m.branchName, phone: m.phone, photo: m.photoUrl, active: m.active }));
+    .map<Person>((m) => ({ id: m.id, name: m.nameEn, designation: m.designationEn, place: m.branchName, phone: m.phone, email: m.email, dob: m.dob, photo: m.photoUrl, active: m.active }));
   const unitName = unit === "central" ? "Central committee" : divisions.find((d) => String(d.id) === unit)?.nameEn ?? "";
   const back = `${base}?tab=committee&unit=${unit}`;
   const reportsBack = `${base}?tab=reports`;

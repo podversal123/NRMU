@@ -8,6 +8,7 @@ import Select from "@/components/Select";
 import { useActionState, useState } from "react";
 import { submitJoin, type JoinState } from "./actions";
 import type { Dict, Lang } from "@/lib/i18n";
+import Toast from "@/components/Toast";
 
 const input = `mt-1.5 ${field}`;
 
@@ -59,9 +60,7 @@ function FormBody({ ui, lang, divisions, branches, departments, state, action, p
     <form action={action} className={`${memberCard} drawer-l`} noValidate>
       <div className="space-y-8 p-6 sm:p-8">
         {state.error && (
-          <p role="alert" className="rounded-md border border-brand bg-brand/10 px-4 py-3 font-medium text-brand-deep">
-            {ui[state.error]}
-          </p>
+          <Toast trigger={state}>{ui[state.error]}</Toast>
         )}
         <div className="hidden" aria-hidden>
           <label>

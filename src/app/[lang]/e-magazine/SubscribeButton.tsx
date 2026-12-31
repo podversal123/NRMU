@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { confirmSubscription, startSubscription } from "./actions";
+import Toast from "@/components/Toast";
 
 type Reply = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
 type Checkout = new (options: Record<string, unknown>) => { open: () => void };
@@ -53,7 +54,7 @@ export default function SubscribeButton({ label, error, title }: { label: string
       <button type="button" onClick={pay} disabled={busy} className="btn-primary px-6 py-3 disabled:opacity-60">
         {label}
       </button>
-      {failed && <p role="alert" className="mt-3 font-medium text-brand">{error}</p>}
+      {failed && <Toast trigger={undefined}>{error}</Toast>}
     </>
   );
 }

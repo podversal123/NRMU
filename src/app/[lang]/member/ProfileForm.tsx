@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import PhotoInput from "@/components/PhotoInput";
 import { updateProfile, type ProfileState } from "./actions";
 import type { Dict, Lang } from "@/lib/i18n";
+import Toast from "@/components/Toast";
 
 const input = "mt-1 block min-h-12 w-full rounded border-2 border-line bg-white px-3 font-normal";
 
@@ -44,9 +45,9 @@ export default function ProfileForm({ lang, ui, values, departments, title, save
           {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
         </Dropdown>
       </label>
-      <p aria-live="polite" className={state.error ? "font-medium text-brand" : "font-medium text-green-800"}>
-        {state.error ? ui[state.error] : state.done ? saved : ""}
-      </p>
+      {(state.error || state.done) && (
+        <Toast kind={state.error ? "err" : "ok"} trigger={state}>{state.error ? ui[state.error] : saved}</Toast>
+      )}
       <button type="submit" disabled={pending} className="btn-primary min-h-12 px-6 disabled:opacity-60">
         {save}
       </button>

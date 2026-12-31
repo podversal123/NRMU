@@ -10,6 +10,8 @@ import { getMember } from "@/lib/member-auth";
 import { canSeeTotals, getPoll, hasVoted, pollState } from "@/lib/polls";
 import { getUi, pick } from "@/lib/queries";
 import { votePoll } from "../actions";
+import Toast from "@/components/Toast";
+import { toastStamp } from "@/lib/toast-stamp";
 
 // Depends on who is signed in and on the clock, so it is built for each visit.
 export const instant = false;
@@ -71,8 +73,8 @@ async function PollView({ params, searchParams }: { params: Promise<{ lang: stri
         </div>
         {description && <p className="whitespace-pre-line text-lg">{description}</p>}
 
-        {sp.voted && <p role="status" className="border-2 border-brand bg-white px-5 py-4 font-semibold text-brand-deep">{ui.plVotedMsg}</p>}
-        {error && <p role="alert" className="border-2 border-brand bg-brand/10 px-5 py-4 font-semibold text-brand-deep">{error}</p>}
+        {sp.voted && <Toast kind="ok" trigger={toastStamp()}>{ui.plVotedMsg}</Toast>}
+        {error && <Toast trigger={toastStamp()}>{error}</Toast>}
 
         {open && !member && (
           <section className="border border-line bg-white p-6 sm:p-8">

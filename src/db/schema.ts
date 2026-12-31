@@ -173,6 +173,8 @@ export const officeBearers = pgTable(
     placeLabel: text("place_label"),
     addressEn: text("address_en"),
     phone: text("phone"),
+    email: text("email"),
+    dob: date("dob"),
     photoUrl: text("photo_url"),
     featured: boolean("featured").notNull().default(false),
     sort: integer("sort").notNull().default(0),
@@ -314,6 +316,8 @@ export const committeeMembers = pgTable(
     /** The branch a member speaks for, as printed in the union's list; empty for central and division-level members. */
     branchName: text("branch_name"),
     phone: text("phone"),
+    email: text("email"),
+    dob: date("dob"),
     photoUrl: text("photo_url"),
     sort: integer("sort").notNull().default(0),
     active: boolean("active").notNull().default(true),

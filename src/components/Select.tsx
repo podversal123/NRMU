@@ -86,11 +86,16 @@ export default function Select({
 
   const openList = () => {
     let clipped = false;
+    // a fixed list is placed from the window, unless an ancestor has a transform: then it is placed from that box
+    let box: DOMRect | undefined;
     for (let p = wrap.current?.parentElement; p && p !== document.body; p = p.parentElement) {
-      if (getComputedStyle(p).overflowX !== "visible") clipped = true;
+      const style = getComputedStyle(p);
+      // "clip" (the public forms) only trims what sticks out sideways, which the list never does
+      if (style.overflowX !== "visible" && style.overflowX !== "clip") clipped = true;
+      if (!box && (style.transform !== "none" || style.filter !== "none")) box = p.getBoundingClientRect();
     }
     const r = wrap.current?.getBoundingClientRect();
-    setPin(clipped && r ? { position: "fixed", top: r.bottom + 6, left: r.left, right: "auto", minWidth: r.width, marginTop: 0 } : undefined);
+    setPin(clipped && r ? { position: "fixed", top: r.bottom + 6 - (box?.top ?? 0), left: r.left - (box?.left ?? 0), right: "auto", minWidth: r.width, marginTop: 0 } : undefined);
     // start with the chosen option's branch open
     const start = new Set(expanded);
     if (selected?.parent) start.add(selected.parent);

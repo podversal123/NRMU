@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Toast from "@/components/Toast";
 
 const SIDE = 480;
 
@@ -60,7 +61,7 @@ export default function PhotoInput({ current, label, remove, error }: { current?
             <input type="checkbox" name="removePhoto" className="size-5" /> {remove}
           </label>
         )}
-        {bad && <p role="alert" className="text-sm font-semibold text-brand">{error}</p>}
+        {bad && <Toast>{error}</Toast>}
       </div>
     </div>
   );

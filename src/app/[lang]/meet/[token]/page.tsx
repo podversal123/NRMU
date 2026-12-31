@@ -11,6 +11,8 @@ import { getUi, pick } from "@/lib/queries";
 import { videoConfigured } from "@/lib/agora";
 import { answerInvitation, enterMeeting } from "../actions";
 import LocalTime from "./LocalTime";
+import Toast from "@/components/Toast";
+import { toastStamp } from "@/lib/toast-stamp";
 
 // A private page for one person: it depends on the link and the clock, so it is rendered per request.
 export const instant = false;
@@ -75,7 +77,7 @@ async function Invitation({ params, searchParams }: { params: Promise<{ lang: st
                 {hi ? "जिस मोबाइल नंबर पर निमंत्रण आया, वह नंबर डालें" : "Enter the mobile number this invitation was sent to"}
                 <input name="mobile" type="tel" inputMode="tel" required autoComplete="tel" maxLength={20} placeholder="9876543210" className="mt-3 w-full rounded-md border border-line bg-white px-4 py-3 text-lg focus:border-brand focus:outline-none" />
               </label>
-              {error && <p role="alert" className="border-2 border-brand bg-white px-4 py-3 font-semibold text-brand-deep">{error}</p>}
+              {error && <Toast trigger={toastStamp()}>{error}</Toast>}
               <button type="submit" className="btn-primary flex min-h-14 w-full items-center justify-center text-lg">{hi ? "आगे बढ़ें" : "Continue"}</button>
             </form>
           </div>
@@ -176,7 +178,7 @@ async function Invitation({ params, searchParams }: { params: Promise<{ lang: st
             <p className="mt-4 text-sm text-muted">
               {ui.mYourReply}: <strong className="text-ink">{replyLabel[invitee.rsvp] ?? ui.mNoReply}</strong>
             </p>
-            {sp.saved && <p role="status" className="mt-3 text-sm font-semibold text-brand-deep">{ui.mSaved}</p>}
+            {sp.saved && <Toast kind="ok" trigger={toastStamp()}>{ui.mSaved}</Toast>}
           </section>
         )}
       </div>

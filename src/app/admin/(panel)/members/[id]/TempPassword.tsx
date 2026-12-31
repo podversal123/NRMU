@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { resetMemberPassword, type ResetState } from "../actions";
+import Toast from "@/components/Toast";
 
 /** Makes a temporary password and shows it once, on this screen only. It is never put in an address or stored in readable form. */
 export default function TempPassword({ id }: { id: number }) {
@@ -9,7 +10,7 @@ export default function TempPassword({ id }: { id: number }) {
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="id" value={id} />
-      {state.error && <p role="alert" className="text-sm font-semibold text-brand">{state.error}</p>}
+      {state.error && <Toast trigger={state}>{state.error}</Toast>}
       {state.temp && (
         <div role="status" className="border-2 border-ink bg-soft/40 p-4">
           <p className="text-sm text-muted">Temporary password (shown only now):</p>

@@ -5,6 +5,7 @@ import Icon from "@/components/Icon";
 import MobileInput from "@/components/MobileInput";
 import { trackGrievance, type TrackState } from "../actions";
 import { intlLocale, type Dict, type Lang } from "@/lib/i18n";
+import Toast from "@/components/Toast";
 
 // field-bare: the border shows focus, so the site-wide gold focus outline is left off
 const field = "w-full rounded-md border border-line bg-white px-4 py-3 text-base field-bare transition focus:border-brand focus:outline-none";
@@ -51,9 +52,7 @@ export default function TrackForm({ lang, ui }: { lang: Lang; ui: Dict }) {
         </header>
         <div className="space-y-5 p-6">
           {state.error && (
-            <p role="alert" className="rounded-md border border-brand bg-brand/10 px-4 py-3 font-medium text-brand-deep">
-              {ui[state.error]}
-            </p>
+            <Toast trigger={state}>{ui[state.error]}</Toast>
           )}
           {/* on wide screens the button sits in the same row as the two fields, like a search bar; its height matches theirs */}
           <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end md:gap-4">

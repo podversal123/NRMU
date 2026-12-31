@@ -597,3 +597,14 @@ html[data-contrast="high"] img { filter: contrast(1.1); }
   button:not(:disabled), [role="button"]:not([aria-disabled="true"]), [role="option"], summary { cursor: pointer; }
 }
 
+
+/* messages at the top of the window (components/Toast.tsx) */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-14px); }
+}
+.toast-in {
+  animation: toast-in 0.22s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast-in { animation: none; }
+}

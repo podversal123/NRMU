@@ -6,7 +6,7 @@ import { updateTag } from "next/cache";
 import { getDb, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
 import { deleteBlobs, isOwnBlobUrl } from "@/lib/blob";
-import { noEmDash } from "@/lib/text";
+import { dobOf, emailOf, noEmDash } from "@/lib/text";
 
 const str = (f: FormData, k: string, max = 200) => String(f.get(k) ?? "").trim().slice(0, max);
 const roles = ["super_admin", "editor"] as const;
@@ -48,6 +48,8 @@ export async function saveMember(form: FormData) {
     divisionId: Number(str(form, "divisionId", 10)) || null,
     branchName: noEmDash(str(form, "branchName", 120)) || null,
     phone: phoneOf(str(form, "phone", 30)),
+    email: emailOf(str(form, "email", 120)),
+    dob: dobOf(str(form, "dob", 10)),
     photoUrl: isOwnBlobUrl(photo) ? photo : null,
     active: form.get("active") === "on",
   };

@@ -6,6 +6,7 @@ import { useActionState, useState } from "react";
 import PhotoInput from "@/components/PhotoInput";
 import { Card, Field, inputCls } from "../../../ui";
 import { createMember, type AddState } from "../actions";
+import Toast from "@/components/Toast";
 
 type Option = { id: number; nameEn: string };
 
@@ -38,7 +39,7 @@ export default function AddForm({ divisions, branches, departments, ownDivision 
   return (
     <form action={action}>
       <Card className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        {state.error && <p role="alert" className="border-2 border-brand px-4 py-3 font-semibold text-brand-deep sm:col-span-2">{state.error}</p>}
+        {state.error && <Toast trigger={state}>{state.error}</Toast>}
         <div className="sm:col-span-2"><PhotoInput label="Photo" remove="Remove photo" error="That file is not a picture." /></div>
         <Field label="Name *"><input name="name" required maxLength={120} defaultValue={v.name} className={inputCls} /></Field>
         <Field label="Mobile number *" hint="The member signs in with this."><input name="mobile" required inputMode="tel" maxLength={14} defaultValue={v.mobile} className={inputCls} /></Field>

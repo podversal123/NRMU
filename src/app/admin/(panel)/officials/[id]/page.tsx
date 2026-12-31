@@ -59,6 +59,8 @@ export default async function EditOfficial({ params, searchParams }: { params: P
             <DesignationPick options={designations.map((d) => ({ id: d.id, name: d.nameEn }))} initial={person?.designationId} canOther={!!GROUPS[group].other} />
           </Field>
           <Field label="Phone number"><input name="phone" inputMode="tel" defaultValue={person?.phone ?? ""} className={inputCls} /></Field>
+          <Field label="Email ID"><input name="email" type="email" maxLength={120} defaultValue={person?.email ?? ""} className={inputCls} /></Field>
+          <Field label="Date of birth"><input name="dob" type="date" defaultValue={person?.dob ?? ""} className={inputCls} /></Field>
           <UploadField name="photo" label="Photo" kind="image" folder="officials" initial={person?.photoUrl ? [person.photoUrl] : []} />
           <label className="flex items-center gap-3 text-sm font-semibold"><input type="checkbox" name="active" defaultChecked={person?.active ?? true} className="h-6 w-6" /> Show on website</label>
           <SubmitButton className="btn-primary w-full px-6 py-3">Save</SubmitButton>

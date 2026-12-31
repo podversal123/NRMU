@@ -4,6 +4,7 @@ import PdfButton from "@/components/PdfButton";
 import { getOfficeBearerParts, type OfficePerson } from "@/lib/content";
 import { isLang, prerenderLocales, type Lang } from "@/lib/i18n";
 import { navTitle } from "@/lib/nav";
+import { dobText } from "@/lib/text";
 import { getSettings, getUi, pick, setting } from "@/lib/queries";
 
 export function generateStaticParams() {
@@ -18,9 +19,13 @@ function People({ people, lang }: { people: OfficePerson[]; lang: Lang }) {
       <tbody>
         {people.map((p) => (
           <tr key={p.id} className="break-inside-avoid border-b border-line align-top">
-            <td className="w-[40%] py-1 pe-3 font-medium">{pick(lang, p.nameEn, p.nameHi, p.i18n?.name)}</td>
-            <td className="w-[40%] py-1 pe-3">{[pick(lang, p.designationEn, p.designationHi, p.designationI18n?.name), p.placeLabel].filter(Boolean).join(", ")}</td>
-            <td className="w-[20%] py-1">{p.phone}</td>
+            <td className="w-[35%] py-1 pe-3 font-medium">{pick(lang, p.nameEn, p.nameHi, p.i18n?.name)}</td>
+            <td className="w-[35%] py-1 pe-3">{[pick(lang, p.designationEn, p.designationHi, p.designationI18n?.name), p.placeLabel].filter(Boolean).join(", ")}</td>
+            <td className="w-[30%] py-1">
+              {p.phone}
+              {p.email && <span className="block">{p.email}</span>}
+              {p.dob && <span className="block">DOB: {dobText(p.dob)}</span>}
+            </td>
           </tr>
         ))}
       </tbody>

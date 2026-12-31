@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { dobText } from "@/lib/text";
 import DeleteIcon from "./DeleteIcon";
 
 /** The look shared by the admin lists of people (office bearers, wing committees): the website's cards, with Edit and Delete. */
-export type Person = { id: number; name: string; designation: string | null; place: string | null; phone: string | null; photo: string | null; active: boolean };
+export type Person = { id: number; name: string; designation: string | null; place: string | null; phone: string | null; email: string | null; dob: string | null; photo: string | null; active: boolean };
 
 export const tile = (active: boolean) =>
   `rounded-xl border-2 px-4 py-3 text-center font-semibold transition-colors ${active ? "border-brand bg-brand text-white" : "border-line bg-white hover:border-brand hover:text-brand"}`;
@@ -30,6 +31,8 @@ export function PersonCard({ p, back, editBase, deleteAction }: { p: Person; bac
             {p.place ? ` · ${p.place}` : ""}
           </p>
           {p.phone && <p className="mt-2 whitespace-nowrap text-sm font-bold">Phone: {p.phone}</p>}
+          {p.email && <p className="mt-1 text-sm font-bold">Email: {p.email}</p>}
+          {p.dob && <p className="mt-1 text-sm font-bold">DOB: {dobText(p.dob)}</p>}
           {!p.active && <p className="mt-1 text-xs font-bold uppercase text-muted">Hidden on website</p>}
         </div>
       </div>

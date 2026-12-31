@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { changePassword, type PasswordState } from "./actions";
 import type { Dict, Lang } from "@/lib/i18n";
+import Toast from "@/components/Toast";
 
 const input = "mt-1.5 w-full rounded-md border border-line bg-white px-4 py-3 text-base field-bare transition-colors focus:border-brand focus:outline-none";
 
@@ -13,8 +14,8 @@ export default function ChangePasswordForm({ ui, lang }: { ui: Dict; lang: Lang 
       <h2 id="pw-h" className="text-xl font-medium">{ui.memChangeTitle}</h2>
       <form key={state.done ? "done" : "form"} action={action} className="mt-5 space-y-4" noValidate>
         <input type="hidden" name="lang" value={lang} />
-        {state.error && <p role="alert" className="border-2 border-brand bg-brand/10 px-4 py-3 font-semibold text-brand-deep">{ui[state.error]}</p>}
-        {state.done && <p role="status" className="border-2 border-brand bg-soft/40 px-4 py-3 font-semibold">{ui.memChanged}</p>}
+        {state.error && <Toast trigger={state}>{ui[state.error]}</Toast>}
+        {state.done && <Toast kind="ok" trigger={state}>{ui.memChanged}</Toast>}
         <label className="block font-semibold">
           {ui.memCurrent}
           <input name="current" type="password" required autoComplete="current-password" placeholder={ui.phCurrent} className={input} />

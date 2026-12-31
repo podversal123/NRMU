@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Icon } from "./Icon";
+import Toast from "@/components/Toast";
+import { toastStamp } from "@/lib/toast-stamp";
 
 export const inputCls =
   "mt-1.5 w-full rounded-lg border-2 border-line bg-white px-3.5 py-2.5 text-base focus:border-ink focus:outline-none";
@@ -42,14 +44,12 @@ export function LinkButton({ href, children, variant = "gold" }: { href: string;
   );
 }
 
+/** The result of the last action. Used by server pages only: the random trigger shows it again after a second save. */
 export function Notice({ kind = "ok", children }: { kind?: "ok" | "err"; children: React.ReactNode }) {
   return (
-    <p
-      role={kind === "err" ? "alert" : "status"}
-      className={`mb-6 rounded-lg border-2 px-4 py-3 text-sm font-semibold ${kind === "ok" ? "border-ink bg-soft/50" : "border-brand bg-brand/10 text-brand-deep"}`}
-    >
+    <Toast kind={kind} trigger={toastStamp()}>
       {children}
-    </p>
+    </Toast>
   );
 }
 

@@ -37,3 +37,15 @@ export const slugify = (s: string) =>
 
 /** The numbers in a phone field, which may hold several ("98..., 94..."): each one gets its own call link. */
 export const phonesOf = (v: string) => v.split(/[,/]/).map((p) => p.trim()).filter(Boolean);
+
+/** A typed e-mail address in lower case, or null when it does not look like one. */
+export const emailOf = (v: string) => {
+  const e = v.trim().toLowerCase();
+  return /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(e) ? e : null;
+};
+
+/** A stored date of birth (yyyy-mm-dd) as it is written here: dd/mm/yyyy. */
+export const dobText = (d: string) => d.split("-").reverse().join("/");
+
+/** A date of birth from a form, or null when it is not a real past date. */
+export const dobOf = (v: string) => (/^(19|20)\d\d-\d\d-\d\d$/.test(v) && !Number.isNaN(Date.parse(v)) && v < new Date().toISOString().slice(0, 10) ? v : null);

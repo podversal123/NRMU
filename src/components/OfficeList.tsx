@@ -1,6 +1,7 @@
 import type { Lang } from "@/lib/i18n";
 import { pick } from "@/lib/queries";
-import { phonesOf } from "@/lib/text";
+import { dobText, phonesOf } from "@/lib/text";
+import EmailLink from "./EmailLink";
 import { unitOf, type Person } from "./PersonCard";
 
 /**
@@ -13,7 +14,7 @@ export default function OfficeList({ people, lang, callLabel, columns = false }:
   return (
     <ul className={columns ? "-mb-px grid gap-x-10 md:grid-cols-2 xl:grid-cols-3" : "divide-y divide-line"}>
       {people.map((p) => (
-        <li key={p.id} className={`flex flex-col justify-center gap-y-1 py-3 ${columns ? "border-b border-line" : ""}`}>
+        <li key={p.id} className={`flex flex-col gap-y-1 py-3 ${columns ? "border-b border-line" : ""}`}>
           <div className="min-w-0 break-words">
             <p className="font-semibold leading-snug">{pick(lang, p.nameEn, p.nameHi, p.i18n?.name)}</p>
             <p className="text-sm leading-snug">
@@ -21,6 +22,7 @@ export default function OfficeList({ people, lang, callLabel, columns = false }:
               {p.placeLabel && <span className="text-muted"> · {p.placeLabel}</span>}
             </p>
             {unitOf(p, lang) && <p className="text-sm leading-snug text-muted">{unitOf(p, lang)}</p>}
+            {p.dob && <p className="text-sm leading-snug text-muted">DOB: {dobText(p.dob)}</p>}
           </div>
           {p.phone && (
             <div className="flex flex-wrap items-center gap-x-4">
@@ -31,6 +33,7 @@ export default function OfficeList({ people, lang, callLabel, columns = false }:
               ))}
             </div>
           )}
+          {p.email && <EmailLink email={p.email} className={p.phone ? "-mt-2" : ""} />}
         </li>
       ))}
     </ul>

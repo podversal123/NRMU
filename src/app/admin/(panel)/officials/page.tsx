@@ -30,7 +30,7 @@ export default async function OfficialsAdmin({ searchParams }: { searchParams: P
   const branch = division ? branches.find((b) => String(b.id) === sp.branch) ?? null : null;
 
   const rows = await db
-    .select({ id: schema.officeBearers.id, name: schema.officeBearers.nameEn, designation: schema.designations.nameEn, place: schema.officeBearers.placeLabel, phone: schema.officeBearers.phone, photo: schema.officeBearers.photoUrl, active: schema.officeBearers.active, scope: schema.officeBearers.scope, divisionId: schema.officeBearers.divisionId, branchId: schema.officeBearers.branchId })
+    .select({ id: schema.officeBearers.id, name: schema.officeBearers.nameEn, designation: schema.designations.nameEn, place: schema.officeBearers.placeLabel, phone: schema.officeBearers.phone, email: schema.officeBearers.email, dob: schema.officeBearers.dob, photo: schema.officeBearers.photoUrl, active: schema.officeBearers.active, scope: schema.officeBearers.scope, divisionId: schema.officeBearers.divisionId, branchId: schema.officeBearers.branchId })
     .from(schema.officeBearers)
     .leftJoin(schema.designations, eq(schema.designations.id, schema.officeBearers.designationId))
     .where(isCentral ? eq(schema.officeBearers.scope, "central") : division ? eq(schema.officeBearers.divisionId, division.id) : undefined)
